@@ -258,7 +258,7 @@ this paragraph, `lean_verification_receipt.json`, and `SHA256SUMS` were refreshe
 | `lean/DualDichotomy/Sym0AndChar2.lean` | new: universal `D = 2` `Z[t]` border rank & closed-form `Z[1/4]` rank (Theorems B, C1, C2; `11` public, `36` private) |
 | `lean/DualDichotomy.lean` | new: exact gap identities, all-characteristic classification, master dual dichotomy, `QRat`/`GF3`/`GF2` witnesses (Theorem D; `6` public, `0` private) |
 | `lean/Audit.lean` | `#print axioms` for all `204/204` public theorems (`169` imported + `35` new) |
-| `lean_verification_receipt.json` | reference dual-ISA runs, local `x86_64` run, `x86_64`-only `lean4export` + `nanoda` check, exact-folder replay status (`partial`: `aarch64` settled, `x86_64` pending), and all `204` axiom lists |
+| `lean_verification_receipt.json` | reference dual-ISA runs, local `x86_64` run, `x86_64`-only `lean4export` + `nanoda` check, exact-folder replay status (`complete`: `x86_64` and `aarch64`), and all `204` axiom lists |
 | `lean_mutants.json` | `10` paired accepted Lean twins (`T01`..`T10`) + `12` false Lean changes (`M01`..`M12`) |
 | `source_edits.json` | exact record of the `44` comment edits and `1` `lake-manifest.json` name fix against the reference archive |
 | `SHA256SUMS` | SHA-256 of every other file in `repro/` |

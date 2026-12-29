@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use this standalone companion manuscript, its pure-Init Lean 4.37.0 formalization, or its exact zero-float verification suite, please cite it as below together with the companion paper doi:10.5281/zenodo.25728690 and the foundational prior art listed under references, especially Yilin Liu (hexagon:2611.01113v1, Theorem 1.2 at k = 2 and Theorem 6.1; hexagon:2611.01116v1, Section 1), Burgisser-Clausen-Shokrollahi (1997, Exercise 15.14), Pullagurla (doi:10.5281/zenodo.25594955, Prop. 1.4), Derksen-Makam (2019), Krishna-Makam (2021), Landsberg-Teitler (2010), Atkinson-Lloyd (1980), and Deza-Laurent (1997)."
+message: "If you use this standalone companion manuscript, its pure-Init Lean 4.37.0 formalization, or its exact zero-float verification suite, please cite it as below together with the companion paper doi:10.5281/zenodo.25737912 and the foundational prior art listed under references, especially Yilin Liu (hexagon:2611.01113v1, Theorem 1.2 at k = 2 and Theorem 6.1; hexagon:2611.01116v1, Section 1), Burgisser-Clausen-Shokrollahi (1997, Exercise 15.14), Pullagurla (doi:10.5281/zenodo.25594955, Prop. 1.4), Derksen-Makam (2019), Krishna-Makam (2021), Landsberg-Teitler (2010), Atkinson-Lloyd (1980), and Deza-Laurent (1997)."
 type: software
 title: "Exact Characteristic-2 Border Rank of the Exterior Product Tensor wedge_n and the All-Characteristic Rank Dichotomy of Alternating and Hollow Symmetric Tensors"
-version: 1.0.0
-date-released: "2026-12-28"
-doi: "10.5281/zenodo.25733616"
+version: 1.0.1
+date-released: "2026-12-29"
+doi: "10.5281/zenodo.25737918"
 license: Apache-2.0
 repository-code: "https://github.com/Keven-Crick/dual-rank-dichotomy-exterior-symmetric"
 authors:
@@ -31,7 +31,7 @@ references:
       - family-names: "Crick"
         given-names: "Keven"
     year: 2026
-    doi: "10.5281/zenodo.25728690"
+    doi: "10.5281/zenodo.25737912"
   - type: article
     title: "The tensor rank of the permanent"
     authors:
@@ -251,3 +251,10 @@ references:
     end: 635
     year: 2021
     doi: "10.1007/978-3-030-79876-5_37"
+  - type: article
+    title: "Unified All-n, All-Split SL_n Koszul-Schur Integral Smith Normal Form, All-m I_Bool-SPD Separation, and Codimension-3 Z-Parity Syzygy Hierarchy on HC_6"
+    authors:
+      - family-names: "Stapleton"
+        given-names: "M. Drake"
+    year: 2026
+    doi: "10.5281/zenodo.25219672"
