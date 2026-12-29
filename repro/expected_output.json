@@ -1,0 +1,72 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "positive": "10/10",
+  "changed_inputs_refused": "10/10"
+ },
+ "positive": [
+  {"id": "P01", "what": "over Z: binomial(n, 2) + 1 symmetric D = 2 curves give t^2 T_{sym0, n} + O(t^3) with exact pair tails", "n_from_to": [2, 12], "holds": true},
+  {"id": "P02", "what": "over F_2: the same D = 2 curves give t^2 wedge_n + O(t^3)", "n_from_to": [2, 12], "holds": true},
+  {"id": "P03", "what": "over F_3 and F_5: the same D = 2 curves give t^2 T_{sym0, n} + O(t^3)", "n_from_to": [2, 12], "holds": true},
+  {"id": "P04", "what": "exact char-2 border-rank drop of wedge_n: floor((n^2 + 1)/2) - (binomial(n, 2) + 1) = floor((n + 1)/2) - 1", "n_from_to": [2, 12], "holds": true},
+  {"id": "P05", "what": "exact char-2 rank jump of T_{sym0, n} and char-2 rank-border-rank gap: n - 2", "n_from_to": [2, 12], "holds": true},
+  {"id": "P06", "what": "over Q and Z: weight <= 2 sign vectors give T_{sym0, n} in binomial(n, 2) + 1 products with C_n S_n = 4 I", "n_from_to": [2, 12], "holds": true},
+  {"id": "P07", "what": "over F_3: the same sign-vector decomposition gives T_{sym0, n}", "n_from_to": [2, 12], "holds": true},
+  {"id": "P08", "what": "over F_5: the same sign-vector decomposition gives T_{sym0, n}", "n_from_to": [2, 12], "holds": true},
+  {"id": "P09", "what": "all sign-vector inverse coefficients lie in Z[1/4] (denominators in {1, 2, 4})", "n_from_to": [2, 12], "holds": true},
+  {"id": "P10", "what": "exhaustive over F_2^n: zero nonzero rank-1 matrices lie in Alt_n(F_2) = Sym_n^0(F_2)", "n_from_to": [2, 6], "holds": true}
+ ],
+ "controls": [
+  {"id": "N01", "kind": "changed input", "what": "n = 4, over F_2: six of the seven D = 2 curves for wedge_4", "found": "over F_2, pair (2, 3), degree 0, entry (0, 0): got 1 instead of 0"},
+  {"id": "N02", "kind": "changed input", "what": "n = 5, over F_2: drop v_0 curve (ten of eleven curves for wedge_5)", "found": "over F_2, pair (0, 1), degree 1, entry (0, 0): got 1 instead of 0"},
+  {"id": "N03", "kind": "changed input", "what": "n = 4, over F_3: symmetric D = 2 curves tested against skew-symmetric wedge_4", "found": "over F_3, pair (0, 1), degree 2, entry (1, 0): got 1 instead of 2"},
+  {"id": "N04", "kind": "changed input", "what": "n = 3, over Z: symmetric D = 2 curves tested against skew-symmetric wedge_3", "found": "over Z, pair (0, 1), degree 2, entry (1, 0): got 1 instead of -1"},
+  {"id": "N05", "kind": "changed input", "what": "n = 4, over F_2: target degree D = 1 instead of D = 2", "found": "over F_2, pair (0, 1), degree 1, entry (0, 1): got 0 instead of 1"},
+  {"id": "N06", "kind": "changed input", "what": "n = 4, over Z: sign of c_0[(0, 1)] flipped from -1 to +1", "found": "over Z, pair (0, 1), degree 1, entry (0, 0): got 2 instead of 0"},
+  {"id": "N07", "kind": "changed input", "what": "n = 4, over F_2: one coordinate of v_{1,2} zeroed", "found": "over F_2, pair (1, 2), degree 1, entry (0, 2): got 1 instead of 0"},
+  {"id": "N08", "kind": "changed input", "what": "n = 5, over Q: ten of the eleven sign vectors for T_{sym0, 5}", "found": "over Q, pair (0, 3), entry (0, 0): got 1/4 instead of 0"},
+  {"id": "N09", "kind": "changed input", "what": "n = 4, over Q: coefficient 1/4 replaced by 1/2 in pair (1, 2)", "found": "over Q, pair (1, 2), entry (0, 0): got 1/4 instead of 0"},
+  {"id": "N10", "kind": "changed input", "what": "n = 6, over F_5: row-0 coefficient (4 - n)/4 replaced by (3 - n)/4 in pair (0, 1)", "found": "over F_5, pair (0, 1), entry (0, 0): got 1 instead of 0"}
+ ],
+ "cut_examples": {
+  "S_3": [[1, 1, 1, 1], [1, -1, 1, -1], [1, 1, -1, -1], [1, -1, -1, 1]],
+  "C_3": [[1, 1, 1, 1], [1, -1, 1, -1], [1, 1, -1, -1], [1, -1, -1, 1]],
+  "S_4": [[1, 1, 1, 1, 1, 1, 1], [1, -1, 1, 1, -1, -1, 1], [1, 1, -1, 1, -1, 1, -1], [1, 1, 1, -1, 1, -1, -1], [1, -1, -1, 1, 1, -1, -1], [1, -1, 1, -1, -1, 1, -1], [1, 1, -1, -1, -1, -1, 1]],
+  "C_4": [[1, 0, 0, 0, 1, 1, 1], [0, 0, 1, 1, -1, -1, 0], [0, 1, 0, 1, -1, 0, -1], [0, 1, 1, 0, 0, -1, -1], [1, -1, -1, 0, 1, 0, 0], [1, -1, 0, -1, 0, 1, 0], [1, 0, -1, -1, 0, 0, 1]]
+ },
+ "tables": {
+  "dichotomy": [
+   {"n": 2, "slices": 1, "wedge_rank_all_char": 2, "wedge_border_char_ne2": 2, "wedge_border_char_2": 2, "wedge_char2_border_drop": 0, "wedge_char_ne2_rank_gap": 0, "sym0_rank_char_ne2": 2, "sym0_rank_char_2": 2, "sym0_border_all_char": 2, "sym0_char2_rank_jump": 0, "char2_rank_minus_border": 0, "deg2_curve_count": 2, "hypercube_curve_count": 2, "degree": 2},
+   {"n": 3, "slices": 3, "wedge_rank_all_char": 5, "wedge_border_char_ne2": 5, "wedge_border_char_2": 4, "wedge_char2_border_drop": 1, "wedge_char_ne2_rank_gap": 0, "sym0_rank_char_ne2": 4, "sym0_rank_char_2": 5, "sym0_border_all_char": 4, "sym0_char2_rank_jump": 1, "char2_rank_minus_border": 1, "deg2_curve_count": 4, "hypercube_curve_count": 4, "degree": 2},
+   {"n": 4, "slices": 6, "wedge_rank_all_char": 9, "wedge_border_char_ne2": 8, "wedge_border_char_2": 7, "wedge_char2_border_drop": 1, "wedge_char_ne2_rank_gap": 1, "sym0_rank_char_ne2": 7, "sym0_rank_char_2": 9, "sym0_border_all_char": 7, "sym0_char2_rank_jump": 2, "char2_rank_minus_border": 2, "deg2_curve_count": 7, "hypercube_curve_count": 8, "degree": 2},
+   {"n": 5, "slices": 10, "wedge_rank_all_char": 14, "wedge_border_char_ne2": 13, "wedge_border_char_2": 11, "wedge_char2_border_drop": 2, "wedge_char_ne2_rank_gap": 1, "sym0_rank_char_ne2": 11, "sym0_rank_char_2": 14, "sym0_border_all_char": 11, "sym0_char2_rank_jump": 3, "char2_rank_minus_border": 3, "deg2_curve_count": 11, "hypercube_curve_count": 16, "degree": 2},
+   {"n": 6, "slices": 15, "wedge_rank_all_char": 20, "wedge_border_char_ne2": 18, "wedge_border_char_2": 16, "wedge_char2_border_drop": 2, "wedge_char_ne2_rank_gap": 2, "sym0_rank_char_ne2": 16, "sym0_rank_char_2": 20, "sym0_border_all_char": 16, "sym0_char2_rank_jump": 4, "char2_rank_minus_border": 4, "deg2_curve_count": 16, "hypercube_curve_count": 32, "degree": 2},
+   {"n": 7, "slices": 21, "wedge_rank_all_char": 27, "wedge_border_char_ne2": 25, "wedge_border_char_2": 22, "wedge_char2_border_drop": 3, "wedge_char_ne2_rank_gap": 2, "sym0_rank_char_ne2": 22, "sym0_rank_char_2": 27, "sym0_border_all_char": 22, "sym0_char2_rank_jump": 5, "char2_rank_minus_border": 5, "deg2_curve_count": 22, "hypercube_curve_count": 64, "degree": 2},
+   {"n": 8, "slices": 28, "wedge_rank_all_char": 35, "wedge_border_char_ne2": 32, "wedge_border_char_2": 29, "wedge_char2_border_drop": 3, "wedge_char_ne2_rank_gap": 3, "sym0_rank_char_ne2": 29, "sym0_rank_char_2": 35, "sym0_border_all_char": 29, "sym0_char2_rank_jump": 6, "char2_rank_minus_border": 6, "deg2_curve_count": 29, "hypercube_curve_count": 128, "degree": 2},
+   {"n": 9, "slices": 36, "wedge_rank_all_char": 44, "wedge_border_char_ne2": 41, "wedge_border_char_2": 37, "wedge_char2_border_drop": 4, "wedge_char_ne2_rank_gap": 3, "sym0_rank_char_ne2": 37, "sym0_rank_char_2": 44, "sym0_border_all_char": 37, "sym0_char2_rank_jump": 7, "char2_rank_minus_border": 7, "deg2_curve_count": 37, "hypercube_curve_count": 256, "degree": 2},
+   {"n": 10, "slices": 45, "wedge_rank_all_char": 54, "wedge_border_char_ne2": 50, "wedge_border_char_2": 46, "wedge_char2_border_drop": 4, "wedge_char_ne2_rank_gap": 4, "sym0_rank_char_ne2": 46, "sym0_rank_char_2": 54, "sym0_border_all_char": 46, "sym0_char2_rank_jump": 8, "char2_rank_minus_border": 8, "deg2_curve_count": 46, "hypercube_curve_count": 512, "degree": 2},
+   {"n": 11, "slices": 55, "wedge_rank_all_char": 65, "wedge_border_char_ne2": 61, "wedge_border_char_2": 56, "wedge_char2_border_drop": 5, "wedge_char_ne2_rank_gap": 4, "sym0_rank_char_ne2": 56, "sym0_rank_char_2": 65, "sym0_border_all_char": 56, "sym0_char2_rank_jump": 9, "char2_rank_minus_border": 9, "deg2_curve_count": 56, "hypercube_curve_count": 1024, "degree": 2},
+   {"n": 12, "slices": 66, "wedge_rank_all_char": 77, "wedge_border_char_ne2": 72, "wedge_border_char_2": 67, "wedge_char2_border_drop": 5, "wedge_char_ne2_rank_gap": 5, "sym0_rank_char_ne2": 67, "sym0_rank_char_2": 77, "sym0_border_all_char": 67, "sym0_char2_rank_jump": 10, "char2_rank_minus_border": 10, "deg2_curve_count": 67, "hypercube_curve_count": 2048, "degree": 2}
+  ],
+  "cut_inverse": [
+   {"n": 2, "size": 2, "denominators": [2], "row0_w0_numerator_over_4": 2, "diag_w0_numerator_over_4": 2, "cn_sn_eq_4i_over_Z": true},
+   {"n": 3, "size": 4, "denominators": [4], "row0_w0_numerator_over_4": 1, "diag_w0_numerator_over_4": 1, "cn_sn_eq_4i_over_Z": true},
+   {"n": 4, "size": 7, "denominators": [1, 4], "row0_w0_numerator_over_4": 0, "diag_w0_numerator_over_4": 1, "cn_sn_eq_4i_over_Z": true},
+   {"n": 5, "size": 11, "denominators": [4], "row0_w0_numerator_over_4": -1, "diag_w0_numerator_over_4": 2, "cn_sn_eq_4i_over_Z": true},
+   {"n": 6, "size": 16, "denominators": [2, 4], "row0_w0_numerator_over_4": -2, "diag_w0_numerator_over_4": 4, "cn_sn_eq_4i_over_Z": true},
+   {"n": 7, "size": 22, "denominators": [4], "row0_w0_numerator_over_4": -3, "diag_w0_numerator_over_4": 7, "cn_sn_eq_4i_over_Z": true},
+   {"n": 8, "size": 29, "denominators": [1, 4], "row0_w0_numerator_over_4": -4, "diag_w0_numerator_over_4": 11, "cn_sn_eq_4i_over_Z": true},
+   {"n": 9, "size": 37, "denominators": [4], "row0_w0_numerator_over_4": -5, "diag_w0_numerator_over_4": 16, "cn_sn_eq_4i_over_Z": true},
+   {"n": 10, "size": 46, "denominators": [2, 4], "row0_w0_numerator_over_4": -6, "diag_w0_numerator_over_4": 22, "cn_sn_eq_4i_over_Z": true},
+   {"n": 11, "size": 56, "denominators": [4], "row0_w0_numerator_over_4": -7, "diag_w0_numerator_over_4": 29, "cn_sn_eq_4i_over_Z": true},
+   {"n": 12, "size": 67, "denominators": [1, 4], "row0_w0_numerator_over_4": -8, "diag_w0_numerator_over_4": 37, "cn_sn_eq_4i_over_Z": true}
+  ],
+  "no_rank1_f2": [
+   {"n": 2, "nonzero_rank1_matrices_checked": 9, "zero_diagonal_rank1_checked": 2, "in_alt_or_sym0_count": 0},
+   {"n": 3, "nonzero_rank1_matrices_checked": 49, "zero_diagonal_rank1_checked": 12, "in_alt_or_sym0_count": 0},
+   {"n": 4, "nonzero_rank1_matrices_checked": 225, "zero_diagonal_rank1_checked": 50, "in_alt_or_sym0_count": 0},
+   {"n": 5, "nonzero_rank1_matrices_checked": 961, "zero_diagonal_rank1_checked": 180, "in_alt_or_sym0_count": 0},
+   {"n": 6, "nonzero_rank1_matrices_checked": 3969, "zero_diagonal_rank1_checked": 602, "in_alt_or_sym0_count": 0}
+  ]
+ }
+}

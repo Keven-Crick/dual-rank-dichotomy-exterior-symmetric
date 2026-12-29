@@ -1,0 +1,134 @@
+{
+ "about": "Twelve changes that Lean 4.37.0 must refuse; verify.py --with-lean compiles all twelve. M01 to M10 are paired tests: each text with accepted_with in place of <?> (twins T01 to T10) must compile with exit code 0, and the exact same text with refused_with must fail with message, proving the refusal comes from the mutated bound or hypothesis. M11 and M12 mutate a full proof module directly and must fail inside the named theorem. Every one of the twelve mutated statements or witnesses is mathematically false.",
+ "begins_with": "import DualDichotomy\nopen WedgeRank DualDichotomy\n\n",
+ "mutants": [
+  {
+   "id": "M01",
+   "twin_id": "T01",
+   "what": "the characteristic-2 border rank of wedge_4 over F_2 is at most 6",
+   "uses": "DualDichotomy.wedge_char2_exact_border_rank_all_n",
+   "accepted_with": "7",
+   "refused_with": "6",
+   "message": "Type mismatch",
+   "false_because": "over F_2 the exact border rank of wedge_4 is binomial(4, 2) + 1 = 7 (Theorem B)",
+   "text": "theorem pair01 : HasBorderRank 4 (wedgeTensor (F := GF2) 4) <?> :=\n  (wedge_char2_exact_border_rank_all_n gf2_charEqTwo 4 (by omega)).1\n"
+  },
+  {
+   "id": "M02",
+   "twin_id": "T02",
+   "what": "the characteristic-2 border rank of wedge_4 over F_2 is at least 8",
+   "uses": "DualDichotomy.wedge_char2_exact_border_rank_all_n",
+   "accepted_with": "7",
+   "refused_with": "8",
+   "message": "Type mismatch",
+   "false_because": "over F_2 the exact border rank of wedge_4 is 7, not 8 (Theorem B)",
+   "text": "theorem pair02 (r : Nat) (h : HasBorderRank 4 (wedgeTensor (F := GF2) 4) r) : <?> ≤ r :=\n  (wedge_char2_exact_border_rank_all_n gf2_charEqTwo 4 (by omega)).2 r h\n"
+  },
+  {
+   "id": "M03",
+   "twin_id": "T03",
+   "what": "the characteristic-2 upper bound applies to wedge_4 over F_3 via CharEqTwo",
+   "uses": "DualDichotomy.wedge_char2_exact_border_rank_all_n",
+   "accepted_with": "GF2",
+   "refused_with": "GF3",
+   "message": "Field.CharEqTwo GF3",
+   "false_because": "char(F_3) = 3 != 2 and the border rank of wedge_4 over F_3 is 8, not 7",
+   "text": "theorem pair03 : HasBorderRank 4 (wedgeTensor (F := <?>) 4) 7 :=\n  (wedge_char2_exact_border_rank_all_n (F := <?>) rfl 4 (by omega)).1\n"
+  },
+  {
+   "id": "M04",
+   "twin_id": "T04",
+   "what": "the characteristic != 2 ordinary rank bound applies to T_{sym0, 4} over F_2 via CharNeTwo",
+   "uses": "DualDichotomy.sym0_exact_rank_char_ne_two",
+   "accepted_with": "GF3",
+   "refused_with": "GF2",
+   "message": "unsolved goals",
+   "false_because": "char(F_2) = 2 and the ordinary rank of T_{sym0, 4} over F_2 is 9, not 7 (Theorem C2)",
+   "text": "theorem pair04 : HasTensorRank 4 (sym0Tensor (F := <?>) 4) 7 :=\n  (sym0_exact_rank_char_ne_two (F := <?>) (fun h => by cases h) 4 (by omega)).1\n"
+  },
+  {
+   "id": "M05",
+   "twin_id": "T05",
+   "what": "the ordinary rank of T_{sym0, 6} over Q is at most 15",
+   "uses": "DualDichotomy.sym0_exact_rank_char_ne_two",
+   "accepted_with": "16",
+   "refused_with": "15",
+   "message": "Type mismatch",
+   "false_because": "over Q the exact ordinary rank of T_{sym0, 6} is binomial(6, 2) + 1 = 16 (Theorem C1)",
+   "text": "theorem pair05 : HasTensorRank 6 (sym0Tensor (F := QRat) 6) <?> :=\n  (sym0_exact_rank_char_ne_two QRat.charNeTwo 6 (by omega)).1\n"
+  },
+  {
+   "id": "M06",
+   "twin_id": "T06",
+   "what": "the ordinary rank of T_{sym0, 6} over F_2 is at least 21",
+   "uses": "DualDichotomy.sym0_exact_rank_char_eq_two",
+   "accepted_with": "20",
+   "refused_with": "21",
+   "message": "Type mismatch",
+   "false_because": "over F_2 the exact ordinary rank of T_{sym0, 6} is binomial(6, 2) + 5 = 20 (Theorem C2)",
+   "text": "theorem pair06 (r : Nat) (h : HasTensorRank 6 (sym0Tensor (F := GF2) 6) r) : <?> ≤ r :=\n  (sym0_exact_rank_char_eq_two gf2_charEqTwo 6 (by omega)).2 r h\n"
+  },
+  {
+   "id": "M07",
+   "twin_id": "T07",
+   "what": "the border rank of T_{sym0, 6} over Q is at least 17",
+   "uses": "DualDichotomy.sym0_exact_border_rank_all_fields",
+   "accepted_with": "16",
+   "refused_with": "17",
+   "message": "Type mismatch",
+   "false_because": "over Q the exact border rank of T_{sym0, 6} is binomial(6, 2) + 1 = 16 (Theorem B)",
+   "text": "theorem pair07 (r : Nat) (h : HasBorderRank 6 (sym0Tensor (F := QRat) 6) r) : <?> ≤ r :=\n  (sym0_exact_border_rank_all_fields (F := QRat) 6 (by omega)).2 r h\n"
+  },
+  {
+   "id": "M08",
+   "twin_id": "T08",
+   "what": "the characteristic-2 border-rank drop of wedge_6 is 3 instead of 2",
+   "uses": "DualDichotomy.wedge_char_border_gap_nat",
+   "accepted_with": "2",
+   "refused_with": "3",
+   "message": "Type mismatch",
+   "false_because": "at n = 6, ceil(6^2/2) - (binomial(6, 2) + 1) = 18 - 16 = 2, not 3 (Theorem D)",
+   "text": "theorem pair08 : (6 * 6 + 1) / 2 - (choose2 6 + 1) = <?> :=\n  (wedge_char_border_gap_nat 6 (by omega)).1\n"
+  },
+  {
+   "id": "M09",
+   "twin_id": "T09",
+   "what": "the characteristic-2 border-rank drop of wedge_n is already strict at n = 2",
+   "uses": "DualDichotomy.wedge_char_border_gap_nat",
+   "accepted_with": "3",
+   "refused_with": "2",
+   "message": "omega could not prove the goal",
+   "false_because": "at n = 2 both border ranks equal 2 (drop is 0; strictness starts at n = 3)",
+   "text": "theorem pair09 : choose2 <?> + 1 < (<?> * <?> + 1) / 2 :=\n  (wedge_char_border_gap_nat <?> (by omega)).2 (by omega)\n"
+  },
+  {
+   "id": "M10",
+   "twin_id": "T10",
+   "what": "the characteristic-2 rank-minus-border-rank gap is already strict at n = 2",
+   "uses": "DualDichotomy.char2_rank_gap_nat",
+   "accepted_with": "3",
+   "refused_with": "2",
+   "message": "omega could not prove the goal",
+   "false_because": "at n = 2 both rank and border rank equal 2 (gap is 0; strictness starts at n = 3)",
+   "text": "theorem pair10 : choose2 <?> + 1 < choose2 <?> + <?> - 1 :=\n  (char2_rank_gap_nat <?> (by omega)).2 (by omega)\n"
+  },
+  {
+   "id": "M11",
+   "what": "tighten wedge_border_lb_choose2_plus_one in NoRank1LB.lean from choose2 n + 1 to choose2 n + 2",
+   "file": "DualDichotomy/NoRank1LB.lean",
+   "breaks": "wedge_border_lb_choose2_plus_one",
+   "false_because": "false over every field of characteristic 2, where the exact border rank of wedge_n is binomial(n, 2) + 1 (Theorem B)",
+   "old": "theorem wedge_border_lb_choose2_plus_one (n r : Nat) (hn : 2 ≤ n)\n    (hBR : HasBorderRank n (wedgeTensor (F := F) n) r) :\n    choose2 n + 1 ≤ r := by",
+   "new": "theorem wedge_border_lb_choose2_plus_one (n r : Nat) (hn : 2 ≤ n)\n    (hBR : HasBorderRank n (wedgeTensor (F := F) n) r) :\n    choose2 n + 2 ≤ r := by"
+  },
+  {
+   "id": "M12",
+   "what": "flip the sign of c_0[(0, j)] in sym0CurveC (Sym0AndChar2.lean) from -1 to +1",
+   "file": "DualDichotomy/Sym0AndChar2.lean",
+   "breaks": "sym0CurveC_p0_0",
+   "false_because": "with +t instead of -t on v_0, the degree-1 term 2 t e_0 x e_0 fails to cancel in characteristic != 2 (N06 in checks.py)",
+   "old": "if k.val = 0 then fun d => if d = 1 then -(1 : F) else 0",
+   "new": "if k.val = 0 then fun d => if d = 1 then (1 : F) else 0"
+  }
+ ]
+}

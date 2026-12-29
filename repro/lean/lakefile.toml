@@ -1,0 +1,12 @@
+name = "DualDichotomy"
+version = "0.1.0"
+defaultTargets = ["DualDichotomy"]
+
+[[lean_lib]]
+name = "WedgeRank"
+
+[[lean_lib]]
+name = "DualDichotomy"
+
+[[lean_lib]]
+name = "Audit"

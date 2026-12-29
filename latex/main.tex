@@ -1,0 +1,1446 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.90in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding=T1,family=tt*}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdfauthor={Keven Crick},
+  pdftitle={Exact Characteristic-2 Border Rank of the Exterior Product Tensor wedge\_n and the All-Characteristic Rank Dichotomy of Alternating and Hollow Symmetric Tensors},
+  pdfsubject={Algebraic Complexity (cs.CC); Algebraic Geometry (math.AG); Rings and Algebras (math.RA); Formal Verification (cs.LO)},
+  pdfkeywords={exterior product tensor, hollow symmetric tensor, border rank, tensor rank, characteristic 2, discrete valuation ring, cut matrix, Lean 4, formal verification}
+]{hyperref}
+
+% Layout hygiene: prevent overfull boxes, orphaned floats past References, and wide bib gaps
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.78}
+\setlength{\bibsep}{0.6pt plus 0.2pt}
+
+% Reusable table column types
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Section & caption styling
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 2pt}{5pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 1.5pt minus 1pt}{3.5pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Characteristic-2 Border Rank of $\wedge_n$ and Dual Dichotomy of $(\wedge_n, T_{\mathrm{sym0}, n})$}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\newenvironment{namedtheorem}[1]{%
+  \renewcommand{\themaintheorem}{#1}%
+  \renewcommand{\theHmaintheorem}{#1}%
+  \addtocounter{maintheorem}{-1}%
+  \begin{maintheorem}%
+}{\end{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Author identity macros
+\newcommand{\KevenAuthorName}{Keven Crick}
+\newcommand{\KevenAuthorAffiliation}{Independent Researcher}
+\newcommand{\KevenAuthorEmail}{kevencrick@icloud.com}
+\newcommand{\KevenAuthorORCID}{0009-0005-1705-5205}
+\newcommand{\KevenAuthorBlock}{%
+  {\large \KevenAuthorName\par}%
+  \vspace{3pt}%
+  {\small \KevenAuthorAffiliation \quad\textperiodcentered\quad
+   \href{mailto:\KevenAuthorEmail}{\KevenAuthorEmail} \quad\textperiodcentered\quad
+   ORCID \href{https://orcid.org/\KevenAuthorORCID}{\KevenAuthorORCID}\par}%
+}
+
+% Standard macros
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\textup{doi:\,\href{https://doi.org/#1}{\nolinkurl{#1}}}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\pathcode}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\trans}{\mathsf{T}}
+\newcommand{\brank}{\underline{R}}
+\newcommand{\Pair}{\operatorname{Pair}}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Tsym}{T_{\mathrm{sym0}, n}}
+\newcommand{\charF}{\operatorname{char}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\GL}{GL}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{13.0}{16.2}\selectfont\bfseries
+Exact Characteristic-$2$ Border Rank of the Exterior Product Tensor $\wedge_n$\\[1pt]
+and the All-Characteristic Rank Dichotomy of Alternating and\\[1pt]
+Hollow Symmetric Tensors\par}
+\vspace{9pt}
+\KevenAuthorBlock
+\vspace{6pt}
+{\footnotesize
+Version 1.0.0 \quad\textperiodcentered\quad December 28, 2026 \quad\textperiodcentered\quad Apache-2.0\\
+DOI: \href{https://doi.org/10.5281/zenodo.25733616}{\nolinkurl{10.5281/zenodo.25733616}} \quad\textperiodcentered\quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25733615}{\nolinkurl{10.5281/zenodo.25733615}}\\
+Standalone companion to \doi{10.5281/zenodo.25728690} (Concept \doi{10.5281/zenodo.25728689})\\
+Repository: \url{https://github.com/Keven-Crick/dual-rank-dichotomy-exterior-symmetric}\par}
+\end{center}
+\vspace{6pt}
+
+\begin{abstract}
+\noindent
+This standalone companion paper answers Open Problem~1 of Crick~(2026, \doi{10.5281/zenodo.25728690}; Concept \doi{10.5281/zenodo.25728689}) by determining the exact characteristic-$2$ algebraic border rank of the canonical bilinear exterior product tensor $\wedge_n \colon F^n \times F^n \to \Lambda^2(F^n)$ for every $n \ge 2$ and every field $F$ with $\charF F = 2$:
+\[
+\brank_F(\wedge_n) = \binom{n}{2} + 1 \qquad (\forall\, n \ge 2,\; \charF F = 2).
+\]
+In characteristic~$2$, $\wedge_n$ coincides identically with the hollow (zero-diagonal) symmetric product tensor $\Tsym$ (whose slices are $H_{i,j} = e_i \otimes e_j + e_j \otimes e_i$ for $0 \le i < j < n$; at $n = 3$, $(\wedge_3, T_{\mathrm{sym0},3}) \cong (\det_3, \operatorname{perm}_3)$). Studying the mirror pair $(\wedge_n, \Tsym)$ across all characteristics yields a complete $2 \times 4$ all-$n$, all-characteristic dichotomy driven by three elementary algebraic mechanisms:
+(1)~\textbf{Theorem~A} (\emph{Rediscovery + Extension}, extending B\"urgisser--Clausen--Shokrollahi 1997, Ex.~15.14 from $\C$ to every finite or infinite field of arbitrary characteristic via a pure-$F[[t]]$ discrete-valuation-ring argument) shows that any concise $a \times b \times m$ tensor with $m \ge 1$ whose slice span contains no nonzero rank-$1$ matrix satisfies $\brank_F(T) \ge m + 1$, giving $\brank_F(\wedge_n) \ge \binom{n}{2} + 1$ and $\brank_F(\Tsym) \ge \binom{n}{2} + 1$ universally for all $n \ge 2$;
+(2)~\textbf{Theorem~B} (\emph{Original Discovery} for all $n \ge 4$ in $\charF F = 2$ and as a universal $D = 2$ $\Z[t]$ witness at $n \ge 4$; \emph{Rediscovery + Extension / Formalization} at $n = 3$ and for $\Tsym$ in $\charF F \ne 2$) truncates the exponential $\{0, t\}^{n-1}$ hypercube to Hamming weight $\le 2$, obtaining $\binom{n}{2} + 1$ Mode-(A,B) symmetric linear curves over $\Z[t]$ of constant degree $D = 2$ that witness $\brank_F(\Tsym) = \binom{n}{2} + 1$ over every field and hence $\brank_F(\wedge_n) = \binom{n}{2} + 1$ in $\charF F = 2$, for every $n \ge 2$;
+(3)~\textbf{Theorems~C1 and~C2} (\emph{Rediscovery + Extension / Formalization} and \emph{Formalization}, prominently crediting Y.~Liu, \code{hexagon:2611.01113v1}, Thm.~1.2 at $k = 2$ and Thm.~6.1) upgrade the ordinary rank $R_F(\Tsym) = \binom{n}{2} + 1$ ($\charF F \ne 2$, $n \ge 2$) to an explicit closed-form Hamming-weight-$\le 2$ sign-vector basis with exact integer cut-matrix inverse $C_n S_n = 4 I_{\binom{n}{2}+1}$ over $\Z$ (universal $\Z[\frac{1}{4}]$ denominators dividing~$4$, independent of $n$), while $R_F(\Tsym) = R_F(\wedge_n) = \binom{n}{2} + n - 1$ in $\charF F = 2$ for every $n \ge 2$.
+Combining these with \doi{10.5281/zenodo.25728690}, \textbf{Theorem~D} establishes exact mirror inversion for every $n \ge 2$: in characteristic~$2$, $\wedge_n$ keeps ordinary rank invariant while its border rank drops linearly by $\ceil{n/2} - 1 = \floor{(n+1)/2} - 1$ (strict for $n \ge 3$), whereas $\Tsym$ keeps border rank invariant while its ordinary rank jumps linearly by $n - 2$ (strict for $n \ge 3$), producing an exact characteristic-$2$ rank--border-rank separation $R_F - \brank_F = n - 2$.
+All theorems are formalized end-to-end in zero-dependency pure-\code{Init} Lean~4.37.0: \textbf{$35$ genuinely new public theorems} ($36$ new private lemmas) across $3$ new \code{DualDichotomy} modules built atop $169$ verbatim imported public theorems ($32$ private lemmas) across $6$ \code{WedgeRank} modules from \doi{10.5281/zenodo.25728690}, totaling $204/204$ public theorems audited in \code{Audit.lean} under standard kernel axioms only, accompanied by settled pre-edit dual-ISA (\code{x86\_64} and \code{aarch64}) \code{leanchecker --fresh Audit} reference runs, settled dual-ISA (\code{x86\_64} and \code{aarch64}) exact-public-folder \code{verify.py --with-lean} replays matching the local \code{x86\_64} run with bit-identical digest \code{6642d161\dots} (\code{status: complete}, zero pending runs), \code{x86\_64}-only \code{lean4export 3.1.0} and Rust \code{nanoda} verification ($63{,}634$ declarations, $0$ type errors), exact zero-float Python checks, $10/10$ accepted Lean twins, $22/22$ genuine fail-closed negative controls, and $24/24$ damaged-copy refusals.
+\end{abstract}
+
+\section{Introduction, Main Results, and Prior Art}
+\label{sec:intro}
+
+The interplay between tensor rank $R_F(T)$, algebraic border rank $\brank_F(T)$, and the characteristic of the ground field $F$ is a central theme in algebraic complexity theory and the geometry of secant varieties~\cite{Strassen1969,Strassen1983,Winograd1976,BurgisserClausenShokrollahi1997,Landsberg2012,Landsberg2017,Blaser2013}. Even for classical $3 \times 3$ tensors, passing to characteristic~$2$ reverses the relative complexity of alternating and symmetric structures: over every field of characteristic $\ne 2$, the $3 \times 3$ determinant tensor $\det_3$ has $R_F(\det_3) = \brank_F(\det_3) = 5$ while the permanent tensor $\operatorname{perm}_3$ has $R_F(\operatorname{perm}_3) = \brank_F(\operatorname{perm}_3) = 4$~\cite{AtkinsonLloyd1980LAA,IltenTeitler2016,DerksenMakam2019,KrishnaMakam2021}; in characteristic~$2$, however, $-1 = 1$ forces $\det_3 = \operatorname{perm}_3$, simultaneously pulling $\brank_F(\det_3)$ down from $5$ to $4$~\cite{LandsbergTeitler2010,DerksenMakam2019,KrishnaMakam2021,Pullagurla2026Char2Det3} and pushing $R_F(\operatorname{perm}_3)$ up from $4$ to $5$~\cite{KrishnaMakam2021}.
+
+In our companion publication~\cite{Crick2026ExteriorBorderRank} (\doi{10.5281/zenodo.25728690}; Concept \doi{10.5281/zenodo.25728689}), we determined the exact algebraic border rank of the canonical bilinear exterior product tensor $\wedge_n \colon F^n \times F^n \to \Lambda^2(F^n)$ over every field of characteristic $\ne 2$ for all $n \ge 2$, closing all open complex intervals for $n \ge 6$ left in Wu~\cite{Wu2024}:
+\[
+R_F(\wedge_n) = \binom{n}{2} + n - 1 \quad (\text{every field } F),
+\qquad
+\brank_F(\wedge_n) = \ceil{n^2 / 2} = \floor{(n^2 + 1) / 2} \quad (\charF F \ne 2).
+\]
+In characteristic~$2$, the Mode-A Koszul flattening $K_n$ develops a $\binom{n}{3}$-dimensional triple-constant kernel (\cite{Crick2026ExteriorBorderRank}, Thm.~2b and Cor.~1.1), lowering the Koszul flattening bound from $\ceil{n^2/2}$ to $\ceil{n(n+1)/3}$ while leaving exact algebraic border rank for $n \ge 4$ as \textbf{Open Problem~1} of~\cite{Crick2026ExteriorBorderRank}, trapped in the interval $\ceil{n(n+1)/3} \le \brank_F(\wedge_n) \le \binom{n}{2} + n - 2$ (specifically $\{7, 8\}$ at $n = 4$, $[10, 13]$ at $n = 5$, and $[14, 19]$ at $n = 6$).
+
+This standalone companion paper resolves Open Problem~1 of~\cite{Crick2026ExteriorBorderRank} completely for every $n \ge 2$ and every field of characteristic~$2$. The key structural insight is to pair $\wedge_n$ with its natural symmetric counterpart—the \emph{hollow} (zero-diagonal) symmetric product tensor $\Tsym \colon F^n \times F^n \to \Sym_n^0(F)$ with slices $H_{i,j} = e_i \otimes e_j + e_j \otimes e_i$ ($0 \le i < j < n$), which coincides with $\operatorname{perm}_3$ at $n = 3$ and with Yilin Liu's square-free multiplication tensor $M_{n, 2}$~\cite{Liu2026PermanentRank} for general $n$. In characteristic~$2$, $\wedge_n = \Tsym$ identically, so the characteristic-$2$ border rank of $\wedge_n$ is governed not by the singular Koszul flattening $K_n$ (which drops asymptotically to $\frac{1}{3}n^2$), but by two sharper characteristic-free mechanisms: (i)~a pure-$F[[t]]$ discrete-valuation-ring lower bound proving $\brank_F(T) \ge m + 1$ for any concise $a \times b \times m$ tensor ($m \ge 1$) whose slice span contains no nonzero rank-$1$ matrix (giving $\binom{n}{2} + 1 \sim \frac{1}{2}n^2$), and (ii)~a universal denominator-free $\Z[t]$ constant-degree-$2$ Hamming-weight-$\le 2$ truncation of the $\{0, t\}^{n-1}$ hypercube achieving $\binom{n}{2} + 1$ over every field. Together with an explicit $\Z[\frac{1}{4}]$ closed-form cut-matrix decomposition for $R_F(\Tsym)$ in $\charF F \ne 2$, these mechanisms establish the exact $2 \times 4$ all-$n$, all-characteristic mirror dichotomy of $(\wedge_n, \Tsym)$.
+
+\subsection{Statement of Main Results}
+\label{sec:mainresults}
+
+Let $F$ be an arbitrary commutative field (finite or infinite, of any characteristic), let $n \ge 2$ be an integer, and let $\Pair(n) = \{(i, j) \in \{0, \dots, n-1\}^2 : i < j\}$ have cardinality $\binom{n}{2} = n(n-1)/2$. Define two canonical $n \times n \times \binom{n}{2}$ bilinear tensors $\wedge_n, \Tsym \in F^n \otimes F^n \otimes F^{\Pair(n)}$ by their slices $E_{(i,j)} = e_i \otimes e_j - e_j \otimes e_i$ and $H_{(i,j)} = e_i \otimes e_j + e_j \otimes e_i$:
+\begin{equation}
+\label{eq:tensordefs}
+T_{\wedge_n}\bigl(x, y, (i, j)\bigr) =
+\begin{cases}
+ 1 & (x, y) = (i, j),\\
+-1 & (x, y) = (j, i),\\
+ 0 & \text{otherwise,}
+\end{cases}
+\qquad
+\Tsym\bigl(x, y, (i, j)\bigr) =
+\begin{cases}
+ 1 & (x, y) = (i, j) \text{ or } (j, i),\\
+ 0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+For any $3$-tensor $T \in F^a \otimes F^b \otimes F^m$, write $R_F(T)$ for its ordinary tensor rank over $F$ and $\brank_F(T)$ for its \emph{algebraic border rank} over formal power series $F[[t]]$: the least $r \in \N$ for which there exist $D \in \N$ and formal power series vectors $a_\alpha \in (F[[t]])^a$, $b_\alpha \in (F[[t]])^b$, $c_\alpha \in (F[[t]])^m$ ($0 \le \alpha < r$) satisfying
+\begin{equation}
+\label{eq:borderdef}
+\sum_{\alpha=0}^{r-1} a_\alpha(t) \otimes b_\alpha(t) \otimes c_\alpha(t) = t^D \, T + O(t^{D+1}).
+\end{equation}
+Throughout this paper we write $\ceil{n^2 / 2} = \floor{(n^2 + 1) / 2}$ and $\ceil{n / 2} = \floor{(n + 1) / 2}$ explicitly; note that $(n^2 + 1)/2$ is a half-integer when $n$ is even, whereas Lean's truncating natural-number division \code{(n * n + 1) / 2} evaluates the floor $\floor{(n^2 + 1) / 2}$ (and similarly \code{(n + 1) / 2} evaluates $\floor{(n + 1) / 2}$).
+
+Our five main theorems establish the complete rank and border-rank theory of $(\wedge_n, \Tsym)$ over every field. Every theorem corresponds to machine-checked declarations in our zero-dependency pure-\code{Init} Lean~4.37.0 package \code{DualDichotomy} (Section~\ref{sec:verification}).
+
+\begin{namedtheorem}{A}[Characteristic-Free Rank-1-Free Matrix-Space Border-Rank Lower Bound; \code{DualDichotomy.}\allowbreak\code{matrix\_space\_no\_rank1\_border\_lb}]
+\label{thm:A}
+Let $F$ be an arbitrary field (finite or infinite, of any characteristic) and let $T \in F^a \otimes F^b \otimes F^m$ be a $3$-tensor with $m \ge 1$ whose $m$ Mode-C slices $T(\cdot, \cdot, p) \in F^{a \times b}$ ($0 \le p < m$) are $F$-linearly independent. If the slice span $\Span_F \{T(\cdot, \cdot, p) : 0 \le p < m\} \subseteq F^{a \times b}$ contains no nonzero rank-$1$ matrix $u \otimes v$ ($u \in F^a \setminus \{0\}$, $v \in F^b \setminus \{0\}$), then
+\[
+\brank_F(T) \ge m + 1.
+\]
+In particular, for every integer $n \ge 2$ and every field $F$ (arbitrary characteristic),
+\[
+\brank_F(\wedge_n) \ge \binom{n}{2} + 1,
+\qquad
+\brank_F(\Tsym) \ge \binom{n}{2} + 1,
+\qquad
+R_F(\Tsym) \ge \binom{n}{2} + 1
+\]
+({\small\code{wedge\_border\_lb\_choose2\_plus\_one}, \code{sym0\_border\_lb\_choose2\_plus\_one}, \code{sym0\_rank\_lb\_choose2\_plus\_one}}).
+\end{namedtheorem}
+
+Note that the hypothesis $m \ge 1$ in Theorem~\ref{thm:A} is sharp: at $m = 0$, the empty slice span trivially contains no nonzero rank-$1$ matrix yet $\brank_F(0) = 0 < 1$ (whereas the conciseness lower bound $\brank_F(T) \ge m$, mechanized as \code{matrix\_space\_concise\_border\_lb}, holds for all $m \in \N$). Over $\C$, the non-minimality of rank-$1$-free matrix spaces is Exercise~15.14 of B\"urgisser--Clausen--Shokrollahi~\cite{BurgisserClausenShokrollahi1997}; Section~\ref{sec:thmA} extends it to every field without algebraic closure or Zariski topology via an elementary pure-$F[[t]]$ discrete-valuation-ring proof.
+
+\begin{namedtheorem}{B}[Universal Degree-$2$ Degeneration of $\Tsym$ and Exact Characteristic-$2$ Border Rank of $\wedge_n$; \code{sym0\_exact\_border\_rank\_all\_fields}, \code{wedge\_char2\_exact\_border\_rank\_all\_n}]
+\label{thm:B}
+For every integer $n \ge 2$ and every field $F$ (of arbitrary characteristic), the exact algebraic border rank of the hollow symmetric product tensor is
+\[
+\brank_F(\Tsym) = \binom{n}{2} + 1.
+\]
+The upper bound is witnessed uniformly by $\binom{n}{2} + 1$ Mode-(A,B) symmetric linear curves over $\Z[t]$ of constant degree $D = 2$ (obtained by truncating the $\{0, t\}^{n-1}$ hypercube to Hamming weight $\le 2$). Consequently, for every integer $n \ge 2$ and every field $F$ with $\charF F = 2$, where $\wedge_n = \Tsym$,
+\[
+\brank_F(\wedge_n) = \binom{n}{2} + 1,
+\]
+resolving Open Problem~1 of Crick~\cite{Crick2026ExteriorBorderRank} (\doi{10.5281/zenodo.25728690}) for every $n \ge 2$.
+\end{namedtheorem}
+
+The explicit witness properties of Theorem~\ref{thm:B}—constant degree $D = 2$, Mode-(A,B) symmetry $A = B$, and denominator-free $\Z[t]$ coefficients—are verified directly on the Lean witness definitions \code{sym0CurveA} and \code{sym0CurveC} (\pathcode{DualDichotomy/Sym0AndChar2.lean}, lines~87, 103, 270) together with exact finite-case checks for $n = 2, \dots, 12$ in \pathcode{repro/checks.py}, rather than extra quantifier fields inside \code{HasBorderRank} (see Section~\ref{sec:tiers}).
+
+\begin{namedtheorem}{C1}[Ordinary Rank of $\Tsym$ in $\charF F \ne 2$ via Explicit ${\Z[\frac{1}{4}]}$ Cut Inverse; \code{DualDichotomy.}\allowbreak\code{sym0\_exact\_rank\_char\_ne\_two}]
+\label{thm:C1}
+For every integer $n \ge 2$ and every field $F$ with $\charF F \ne 2$,
+\[
+R_F(\Tsym) = \binom{n}{2} + 1.
+\]
+The upper bound is witnessed uniformly by the $\binom{n}{2} + 1$ explicit Hamming-weight-$\le 2$ sign vectors $\{w_0, w_i, w_{ij}\} \subset \{\pm 1\}^n$ with closed-form combination coefficients in $\Z[\frac{1}{4}]$ (denominators dividing~$4$, independent of~$n$, arising from an exact integer cut-matrix inverse $C_n S_n = 4 I_{\binom{n}{2}+1}$ over $\Z$).
+\end{namedtheorem}
+
+As detailed in Section~\ref{sec:priorart}, the exact equality $R_F(\Tsym) = \binom{n}{2} + 1$ in $\charF F \ne 2$ was already established by Yilin Liu~\cite{Liu2026PermanentRank} (Theorem~1.2 at $k = 2$, where $M_{n, 2} = \Tsym$ and $b(n, 2) = \binom{n}{2} + 1$; at $n = 3$, see also~\cite{AtkinsonLloyd1980LAA,Glynn2010,IltenTeitler2016,DerksenMakam2019}). Theorem~\ref{thm:C1} upgrades Liu's existential basis selection from the $2^n$-row character matrix on $\{\pm 1\}^n$ to a closed-form Hamming-weight-$\le 2$ witness with universal denominators dividing~$4$ and provides a complete pure-\code{Init} Lean~4.37.0 proof (again with $\Z[\frac{1}{4}]$ integrality and $A = B$ verified directly on \code{sym0SignVec}/\code{sym0SignC} at lines~428, 474, 601 and in \pathcode{checks.py}).
+
+\begin{namedtheorem}{C2}[Ordinary Rank of $\Tsym$ in $\charF F = 2$; \code{DualDichotomy.sym0\_exact\_rank\_char\_eq\_two}]
+\label{thm:C2}
+For every integer $n \ge 2$ and every field $F$ with $\charF F = 2$,
+\[
+R_F(\Tsym) = R_F(\wedge_n) = \binom{n}{2} + n - 1.
+\]
+\end{namedtheorem}
+
+By Lemma~\ref{lem:char2eq} (\code{wedgeTensor\_eq\_sym0Tensor\_of\_charEqTwo}), Theorem~\ref{thm:C2} formalizes the immediate corollary of $\Tsym = \wedge_n$ in characteristic~$2$ together with $R_F(\wedge_n) = \binom{n}{2} + n - 1$ over every field~\cite{Liu2026PermanentRank,Arab2026Clifford,KrishnaMakam2021,Crick2026ExteriorBorderRank}.
+
+\begin{namedtheorem}{D}[All-$n$ ($n \ge 2$), All-Characteristic Mirror Dichotomy; \code{dual\_characteristic\_dichotomy\_all\_n}]
+\label{thm:D}
+Let $n \ge 2$ be any integer, and let $F_{\mathrm{odd}}$ and $F_{\mathrm{two}}$ be any two fields with $\charF F_{\mathrm{odd}} \ne 2$ and $\charF F_{\mathrm{two}} = 2$. Then:
+\begin{enumerate}[label=(\roman*),nosep,leftmargin=2.2em]
+  \item \textbf{Alternating tensor $\wedge_n$:} Ordinary rank is characteristic-invariant at $R_{F_{\mathrm{odd}}}(\wedge_n) = R_{F_{\mathrm{two}}}(\wedge_n) = \binom{n}{2} + n - 1$, whereas algebraic border rank drops in characteristic~$2$ from $\ceil{n^2 / 2} = \floor{(n^2 + 1) / 2}$ to $\binom{n}{2} + 1$, with exact linear drop
+  \[
+  \brank_{F_{\mathrm{odd}}}(\wedge_n) - \brank_{F_{\mathrm{two}}}(\wedge_n) = \ceil{n / 2} - 1 = \floor{(n + 1) / 2} - 1 \qquad (\text{strict } > 0 \text{ iff } n \ge 3).
+  \]
+  \item \textbf{Hollow symmetric tensor $\Tsym$:} Algebraic border rank is characteristic-invariant at $\brank_{F_{\mathrm{odd}}}(\Tsym) = \brank_{F_{\mathrm{two}}}(\Tsym) = \binom{n}{2} + 1$, whereas ordinary rank jumps up in characteristic~$2$ from $\binom{n}{2} + 1$ to $\binom{n}{2} + n - 1$, with exact linear jump
+  \[
+  R_{F_{\mathrm{two}}}(\Tsym) - R_{F_{\mathrm{odd}}}(\Tsym) = n - 2 \qquad (\text{strict } > 0 \text{ iff } n \ge 3).
+  \]
+  \item \textbf{Characteristic-$2$ rank--border-rank separation:} Over $F_{\mathrm{two}}$, both coinciding tensors exhibit exact linear separation
+  \[
+  R_{F_{\mathrm{two}}}(\wedge_n) - \brank_{F_{\mathrm{two}}}(\wedge_n) = R_{F_{\mathrm{two}}}(\Tsym) - \brank_{F_{\mathrm{two}}}(\Tsym) = n - 2 \qquad (\text{strict } > 0 \text{ iff } n \ge 3),
+  \]
+  strictly exceeding the characteristic-$\ne 2$ gap $R_{F_{\mathrm{odd}}}(\wedge_n) - \brank_{F_{\mathrm{odd}}}(\wedge_n) = \floor{n / 2} - 1$ for every $n \ge 3$ and asymptotically doubling it.
+\end{enumerate}
+\end{namedtheorem}
+
+In Lean, \code{wedge\_all\_char\_complete} and \code{sym0\_all\_char\_complete} state full upper and lower bounds for all eight cells of the $2 \times 4$ dichotomy for every $n \ge 2$ (at $n \le 1$, $\Pair(n) = \emptyset$ so both tensors vanish identically with rank and border rank~$0$, whereas the $n \ge 2$ formulas $\binom{n}{2} + 1$ and $n - 2$ would evaluate to $1$ and $-1$ at $n = 1$), while \code{dual\_characteristic\_dichotomy\_all\_n} packages upper and lower bounds for the characteristic-varying legs alongside upper bounds for the characteristic-invariant legs and the exact gap identities \code{wedge\_char\_border\_gap\_nat} and \code{char2\_rank\_gap\_nat}, and \code{concrete\_dichotomy\_QRat\_GF3\_GF2} witnesses non-vacuity over concrete pure-\code{Init} fields \code{QRat}, \code{GF3}, and \code{GF2} at $n = 3, 4, 6$ (Section~\ref{sec:tiers}). Table~\ref{tab:dichotomy} and Figure~\ref{fig:dichotomy} display the complete numerical dichotomy for $n = 2, \dots, 12$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values of the $2 \times 4$ all-$n$, all-characteristic dichotomy for $n = 2, \dots, 12$: slices $\binom{n}{2}$, characteristic-invariant ordinary rank $R_F(\wedge_n) = R_{F_{\mathrm{two}}}(\Tsym) = \binom{n}{2} + n - 1$, characteristic-$\ne 2$ border rank $\brank_{F_{\mathrm{odd}}}(\wedge_n) = \ceil{n^2/2} = \floor{(n^2+1)/2}$ (\cite{Crick2026ExteriorBorderRank}), universal floor $\binom{n}{2} + 1 = \brank_{F_{\mathrm{two}}}(\wedge_n) = \brank_F(\Tsym) = R_{F_{\mathrm{odd}}}(\Tsym)$, characteristic-$2$ border-rank drop $\ceil{n/2}-1 = \floor{(n+1)/2}-1$, characteristic-$2$ rank jump / gap $n - 2$, previously open char-$2$ interval in~\cite{Crick2026ExteriorBorderRank} Open Problem~1, and hypercube size $2^{n-1}$ vs.\ wt-$\le 2$ curve count $\binom{n}{2} + 1$.}
+\label{tab:dichotomy}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rrrrrrrrrll@{}}
+\toprule
+$n$ & $\binom{n}{2}$ & $R(\wedge_n)$ & $\brank_{\ne 2}(\wedge_n)$ & $\binom{n}{2}{+}1$ & $\wedge_n$ drop & Gap $n{-}2$ & $\ne 2$ gap & Prior~\cite{Crick2026ExteriorBorderRank} char-$2$ & $2^{n-1} \to \binom{n}{2}{+}1$ \\
+\midrule
+ 2 &  1 &  2 &  2 &  2 & 0 &  0 & 0 & $2$ (exact) & $2 \to 2$ \\
+ 3 &  3 &  5 &  5 &  4 & 1 &  1 & 0 & $4$ (desk~\cite{Pullagurla2026Char2Det3}) & $4 \to 4$ \\
+ 4 &  6 &  9 &  8 &  7 & 1 &  2 & 1 & $\{7, 8\}$ (open) & $8 \to 7$ \\
+ 5 & 10 & 14 & 13 & 11 & 2 &  3 & 1 & $[10, 13]$ (open) & $16 \to 11$ \\
+ 6 & 15 & 20 & 18 & 16 & 2 &  4 & 2 & $[14, 19]$ (open) & $32 \to 16$ \\
+ 7 & 21 & 27 & 25 & 22 & 3 &  5 & 2 & $[19, 26]$ (open) & $64 \to 22$ \\
+ 8 & 28 & 35 & 32 & 29 & 3 &  6 & 3 & $[24, 34]$ (open) & $128 \to 29$ \\
+ 9 & 36 & 44 & 41 & 37 & 4 &  7 & 3 & $[30, 43]$ (open) & $256 \to 37$ \\
+10 & 45 & 54 & 50 & 46 & 4 &  8 & 4 & $[37, 53]$ (open) & $512 \to 46$ \\
+11 & 55 & 65 & 61 & 56 & 5 &  9 & 4 & $[44, 64]$ (open) & $1{,}024 \to 56$ \\
+12 & 66 & 77 & 72 & 67 & 5 & 10 & 5 & $[52, 76]$ (open) & $2{,}048 \to 67$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}\definecolor{okYellow}{HTML}{F0E442}\definecolor{okBlue}{HTML}{0072B2}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.2}{8.8}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.6}{8.0}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.0}{7.2}\selectfont}, pl/.style={inner sep=0pt, anchor=base west, font=\sffamily\fontsize{7.6}{9.2}\selectfont}, arr/.style={-{Stealth[length=3.8pt,width=2.6pt]}}]
+\node[pl] at (0,0.28) {\textbf{(a)}~The $2\times 4$ all-$n$, all-characteristic mirror dichotomy ($n\ge 2$; in $\operatorname{char} F=2$, $\wedge_n = T_{\mathrm{sym0},n}$)};
+\fill[black!6] (0,0.00) rectangle (15.50,-0.58);
+\draw[black!45, line width=0.45pt] (0,0.00) -- (15.50,0.00) (0,-0.58) -- (15.50,-0.58);
+\node[ti, align=center] at (1.225,-0.290) {\textbf{Tensor}};
+\node[ti, align=center] at (3.775,-0.290) {\textbf{Rank $R_F$}\\ $\operatorname{char} F \neq 2$};
+\node[ti, align=center] at (6.425,-0.290) {\textbf{Rank $R_F$}\\ $\operatorname{char} F = 2$};
+\node[ti, align=center] at (9.200,-0.290) {\textbf{Border rank $\underline{R}_F$}\\ $\operatorname{char} F \neq 2$};
+\node[ti, align=center] at (11.900,-0.290) {\textbf{Border rank $\underline{R}_F$}\\ $\operatorname{char} F = 2$};
+\node[ti, align=center] at (14.325,-0.290) {\textbf{Char-2 shift}\\ (strict $n\ge 3$)};
+\fill[black!3] (0.00,-0.64) rectangle (2.45,-1.78);
+\fill[okRed!10] (2.45,-0.64) rectangle (7.75,-1.78);
+\fill[okBlue!12] (7.75,-0.64) rectangle (10.65,-1.78);
+\fill[okGreen!14] (10.65,-0.64) rectangle (13.15,-1.78);
+\fill[okBlue!8] (13.15,-0.64) rectangle (15.50,-1.78);
+\node[sm, align=center] at (1.225,-1.210) {\textbf{$\wedge_n$}\\[1pt] {\fontsize{6}{7.2}\selectfont alternating}\\[1pt] {\fontsize{5.8}{7}\selectfont $n=3$: $\det_3$}};
+\node[sm, align=center, text=okRed!85!black] at (3.775,-1.130) {$\binom{n}{2} + n - 1$};
+\node[ti, text=black!60] at (3.775,-1.540) {$n=3$: $5$, \; $n=4$: $9$};
+\node[sm, align=center, text=okRed!85!black] at (6.425,-1.130) {$\binom{n}{2} + n - 1$};
+\node[ti, text=black!60] at (6.425,-1.540) {invariant ($=$)};
+\node[sm, align=center, text=okBlue!90!black] at (9.200,-1.070) {$\lceil n^2/2 \rceil = \lfloor\frac{n^2+1}{2}\rfloor$};
+\node[ti, text=black!60] at (9.200,-1.560) {$\mathbb{Z}[\frac{1}{2}][t]$, $D=2\lfloor n/2\rfloor$};
+\node[sm, align=center, text=okGreen!82!black] at (11.900,-1.070) {\textbf{$\binom{n}{2} + 1$}};
+\node[ti, text=okGreen!82!black] at (11.900,-1.560) {$\mathbb{Z}[t]$, $D=2$ (Thm.~B)};
+\draw[arr, okBlue!85!black, line width=0.8pt] (10.47,-1.070) -- (10.83,-1.070);
+\node[sm, align=center, text=okBlue!90!black] at (14.325,-1.070) {\textbf{$\underline{R}$ drops by}\\ $\lceil n/2\rceil - 1$};
+\node[ti, text=black!65] at (14.325,-1.580) {$R$ invariant};
+\fill[black!3] (0.00,-1.86) rectangle (2.45,-3.00);
+\fill[okGreen!14] (2.45,-1.86) rectangle (5.10,-3.00);
+\fill[okRed!12] (5.10,-1.86) rectangle (7.75,-3.00);
+\fill[okGreen!14] (7.75,-1.86) rectangle (13.15,-3.00);
+\fill[okPurple!14] (13.15,-1.86) rectangle (15.50,-3.00);
+\node[sm, align=center] at (1.225,-2.430) {\textbf{$T_{\mathrm{sym0},n}$}\\[1pt] {\fontsize{6}{7.2}\selectfont hollow sym.}\\[1pt] {\fontsize{5.8}{7}\selectfont $n=3$: $\operatorname{perm}_3$}};
+\node[sm, align=center, text=okGreen!82!black] at (3.775,-2.290) {\textbf{$\binom{n}{2} + 1$}};
+\node[ti, text=okGreen!82!black] at (3.775,-2.780) {$\mathbb{Z}[\frac{1}{4}]$ cut inv. (Thm.~C1)};
+\node[sm, align=center, text=okRed!85!black] at (6.425,-2.290) {\textbf{$\binom{n}{2} + n - 1$}};
+\node[ti, text=okRed!85!black] at (6.425,-2.780) {$=R_F(\wedge_n)$ (Thm.~C2)};
+\draw[arr, okRed!85!black, line width=0.8pt] (4.92,-2.290) -- (5.28,-2.290);
+\node[sm, align=center, text=okGreen!82!black] at (9.200,-2.290) {$\binom{n}{2} + 1$};
+\node[ti, text=black!60] at (9.200,-2.780) {$\mathbb{Z}[t]$, $D=2$ (Thm.~B)};
+\node[sm, align=center, text=okGreen!82!black] at (11.900,-2.290) {$\binom{n}{2} + 1$};
+\node[ti, text=black!60] at (11.900,-2.780) {invariant ($=$)};
+\node[sm, align=center, text=okPurple!72!black] at (14.325,-2.290) {\textbf{$R$ jumps by}\\ $+(n - 2)$};
+\node[ti, text=black!65] at (14.325,-2.800) {$\underline{R}$ invariant};
+\draw[black!40, line width=0.4pt] (0,-0.64) rectangle (15.50,-1.78);
+\draw[black!25, line width=0.35pt] (2.45,-0.64) -- (2.45,-1.78);
+\draw[black!25, line width=0.35pt] (5.10,-0.64) -- (5.10,-1.78);
+\draw[black!25, line width=0.35pt] (7.75,-0.64) -- (7.75,-1.78);
+\draw[black!25, line width=0.35pt] (10.65,-0.64) -- (10.65,-1.78);
+\draw[black!25, line width=0.35pt] (13.15,-0.64) -- (13.15,-1.78);
+\draw[black!40, line width=0.4pt] (0,-1.86) rectangle (15.50,-3.00);
+\draw[black!25, line width=0.35pt] (2.45,-1.86) -- (2.45,-3.00);
+\draw[black!25, line width=0.35pt] (5.10,-1.86) -- (5.10,-3.00);
+\draw[black!25, line width=0.35pt] (7.75,-1.86) -- (7.75,-3.00);
+\draw[black!25, line width=0.35pt] (10.65,-1.86) -- (10.65,-3.00);
+\draw[black!25, line width=0.35pt] (13.15,-1.86) -- (13.15,-3.00);
+\node[ti, fill=white, inner sep=1.2pt, text=black!70] at (6.425,-1.820) {$=$ in $\operatorname{char} 2$};
+\node[ti, fill=white, inner sep=1.2pt, text=black!70] at (11.900,-1.820) {$=$ in $\operatorname{char} 2$};
+\begin{axis}[name=vals, at={(1.75cm,-4.15cm)}, anchor=north west, scale only axis, clip=false, axis line style={black!55, line width=0.45pt}, tick style={black!55, line width=0.45pt}, tick align=outside, tick pos=left, major tick length=2pt, grid style={black!10, line width=0.3pt}, every tick label/.append style={font=\sffamily\fontsize{6.5}{7.8}\selectfont}, xticklabel={\pgfmathprintnumber[assume math mode=true]{\tick}}, yticklabel={\pgfmathprintnumber[assume math mode=true]{\tick}}, label style={font=\sffamily\fontsize{6.8}{8.2}\selectfont}, width=6.65cm, height=4.45cm, xmin=1.6, xmax=8.4, ymin=0, ymax=38, xtick={2,...,8}, ytick={0,10,20,30}, ymajorgrids=true]
+\fill[okYellow!28] (axis cs:2.72,0) rectangle (axis cs:3.28,38);
+\node[ti, anchor=north, text=black!65] at (axis cs:3,37.2) {$(\det_3,\operatorname{perm}_3)$};
+\addplot[okRed, line width=0.8pt, mark=square*, mark size=1.6pt] coordinates {(2,2) (3,5) (4,9) (5,14) (6,20) (7,27) (8,35)};
+\addplot[okBlue, line width=0.8pt, mark=*, mark size=1.7pt] coordinates {(2,2) (3,5) (4,8) (5,13) (6,18) (7,25) (8,32)};
+\addplot[okGreen, line width=0.85pt, mark=diamond*, mark size=2.1pt] coordinates {(2,2) (3,4) (4,7) (5,11) (6,16) (7,22) (8,29)};
+\node[ti, anchor=east, align=right, text=okRed!85!black] at (axis cs:6.85,32.5) {$R_F(\wedge_n)$ all char\\ $= R_F(T_{\mathrm{sym0},n})$ char $2$};
+\draw[arr, okRed!80!black, line width=0.45pt] (axis cs:6.92,31.4) -- (axis cs:7.45,31.4);
+\node[ti, anchor=east, align=right, text=okBlue!90!black] at (axis cs:5.85,22.2) {$\underline{R}_F(\wedge_n)$ char $\neq 2$\\ $\lceil n^2/2\rceil$};
+\draw[arr, okBlue, line width=0.45pt] (axis cs:5.92,21.5) -- (axis cs:6.55,21.5);
+\node[ti, anchor=west, align=left, text=okGreen!82!black] at (axis cs:5.05,5.3) {$\binom{n}{2}+1$: $\underline{R}_F(\wedge_n)$ char $2$,\\ $\underline{R}_F(T_{\mathrm{sym0},n})$ all char,\\ $R_F(T_{\mathrm{sym0},n})$ char $\neq 2$};
+\draw[arr, okGreen!82!black, line width=0.45pt] (axis cs:5.35,9.3) -- (axis cs:5.08,10.65);
+\node[pl] at ([xshift=-1.75cm, yshift=0.26cm]rel axis cs:0,1) {\textbf{(b)}~Exact values for $n=2,\dots,8$};
+\node[ti, anchor=east] at ([yshift=-0.22cm]axis cs:1.55,0) {$n$};
+\node[ti, anchor=base east, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:1.55,0) {$\binom{n}{2}+n-1$};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:2,0) {2};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:3,0) {5};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:4,0) {9};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:5,0) {14};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:6,0) {20};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:7,0) {27};
+\node[ti, anchor=base, text=okRed!85!black] at ([yshift=-0.68cm]axis cs:8,0) {35};
+\node[ti, anchor=base east, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:1.55,0) {$\lceil n^2/2\rceil$};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:2,0) {2};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:3,0) {5};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:4,0) {8};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:5,0) {13};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:6,0) {18};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:7,0) {25};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:8,0) {32};
+\node[ti, anchor=base east, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:1.55,0) {$\binom{n}{2}+1$};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:2,0) {2};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:3,0) {4};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:4,0) {7};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:5,0) {11};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:6,0) {16};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:7,0) {22};
+\node[ti, anchor=base, text=okGreen!82!black] at ([yshift=-1.44cm]axis cs:8,0) {29};
+\end{axis}
+\begin{axis}[name=gaps, at={(vals.north east)}, xshift=1.25cm, anchor=north west, scale only axis, clip=false, axis line style={black!55, line width=0.45pt}, tick style={black!55, line width=0.45pt}, tick align=outside, tick pos=left, major tick length=2pt, grid style={black!10, line width=0.3pt}, every tick label/.append style={font=\sffamily\fontsize{6.5}{7.8}\selectfont}, xticklabel={\pgfmathprintnumber[assume math mode=true]{\tick}}, yticklabel={\pgfmathprintnumber[assume math mode=true]{\tick}}, label style={font=\sffamily\fontsize{6.8}{8.2}\selectfont}, width=5.85cm, height=4.45cm, xmin=1.6, xmax=8.4, ymin=-0.3, ymax=6.8, xtick={2,...,8}, ytick={0,1,...,6}, ymajorgrids=true]
+\addplot[okPurple!72!black, line width=0.85pt, mark=diamond*, mark size=2.2pt] coordinates {(2,0) (3,1) (4,2) (5,3) (6,4) (7,5) (8,6)};
+\addplot[okBlue, line width=0.8pt, mark=*, mark size=1.7pt] coordinates {(2,0) (3,1) (4,1) (5,2) (6,2) (7,3) (8,3)};
+\addplot[okOrange!90!black, densely dashed, line width=0.75pt, mark=triangle*, mark size=1.9pt, mark options={solid, fill=white, line width=0.5pt}] coordinates {(2,0) (3,0) (4,1) (5,1) (6,2) (7,2) (8,3)};
+\node[ti, anchor=west, align=left, text=okPurple!72!black] at (axis cs:1.80,5.85) {char-2 gap $R-\underline{R} = n-2$\\ ($=T_{\mathrm{sym0},n}$ char-2 rank jump)};
+\draw[arr, okPurple!72!black, line width=0.45pt] (axis cs:5.25,5.30) -- (axis cs:6.80,4.95);
+\node[ti, anchor=west, align=left, text=okBlue!90!black] at (axis cs:6.48,3.72) {$\wedge_n$ char-2 drop\\ $\lceil n/2\rceil - 1$};
+\draw[arr, okBlue, line width=0.45pt] (axis cs:7.20,3.30) -- (axis cs:7.20,3.10);
+\node[ti, anchor=west, align=left, text=okOrange!80!black] at (axis cs:4.75,0.45) {$\wedge_n$ char $\neq 2$ gap\\ $\lfloor n/2\rfloor - 1$};
+\draw[arr, okOrange!80!black, line width=0.45pt] (axis cs:6.55,0.88) -- (axis cs:6.95,1.82);
+\node[pl] at ([xshift=-0.65cm, yshift=0.26cm]rel axis cs:0,1) {\textbf{(c)}~Linear characteristic separations};
+\node[ti, anchor=east] at ([yshift=-0.22cm]axis cs:1.55,-0.3) {$n$};
+\node[ti, anchor=base east, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:1.55,-0.3) {$n-2$};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:2,-0.3) {0};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:3,-0.3) {1};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:4,-0.3) {2};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:5,-0.3) {3};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:6,-0.3) {4};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:7,-0.3) {5};
+\node[ti, anchor=base, text=okPurple!72!black] at ([yshift=-0.68cm]axis cs:8,-0.3) {6};
+\node[ti, anchor=base east, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:1.55,-0.3) {$\lceil n/2\rceil-1$};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:2,-0.3) {0};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:3,-0.3) {1};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:4,-0.3) {1};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:5,-0.3) {2};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:6,-0.3) {2};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:7,-0.3) {3};
+\node[ti, anchor=base, text=okBlue!90!black] at ([yshift=-1.06cm]axis cs:8,-0.3) {3};
+\node[ti, anchor=base east, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:1.55,-0.3) {$\lfloor n/2\rfloor-1$};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:2,-0.3) {0};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:3,-0.3) {0};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:4,-0.3) {1};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:5,-0.3) {1};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:6,-0.3) {2};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:7,-0.3) {2};
+\node[ti, anchor=base, text=okOrange!80!black] at ([yshift=-1.44cm]axis cs:8,-0.3) {3};
+\end{axis}
+\end{tikzpicture}
+\caption{The all-$n$ ($n \ge 2$), all-characteristic dual dichotomy of $(\wedge_n, T_{\mathrm{sym0},n})$ (Theorem~D; for $n \le 1$, $\Pair(n) = \emptyset$ and both tensors vanish identically with rank and border rank $0$). \textbf{(a)}~Exact mirror inversion across $\operatorname{char} F \neq 2$ and $\operatorname{char} F = 2$ for every $n \ge 2$: $\wedge_n$ keeps ordinary rank invariant at $\binom{n}{2}+n-1$ while its border rank drops linearly from $\lceil n^2/2\rceil=\lfloor(n^2+1)/2\rfloor$ to $\binom{n}{2}+1$ (a drop of $\lceil n/2\rceil-1$), whereas $T_{\mathrm{sym0},n}$ keeps border rank invariant at $\binom{n}{2}+1$ while its ordinary rank jumps linearly by $n-2$ in characteristic~$2$, where $\wedge_n=T_{\mathrm{sym0},n}$. \textbf{(b)}~Exact rank and border-rank values for $n=2,\dots,8$, highlighting $n=3$ ($(\det_3,\operatorname{perm}_3)$). \textbf{(c)}~The characteristic-$2$ rank--border-rank separation $n-2$ strictly exceeds the characteristic-$\neq 2$ gap $\lfloor n/2\rfloor-1$ for every $n\ge 3$ and reaches $6$ vs.\ $3$ at $n=8$.}
+\label{fig:dichotomy}
+\end{figure}
+
+\subsection{Contribution Classification and Prior Art}
+\label{sec:priorart}
+
+To separate verified formalizations of published theorems from extensions and genuinely new results, Table~\ref{tab:contributions} records an explicit locked contribution badge for every theorem in this paper. For every result labeled \emph{Original Discovery}—Theorem~\ref{thm:B} for all $n \ge 4$ in characteristic~$2$ (and as a universal constant-degree-$2$ $\Z[t]$ symmetric degeneration at $n \ge 4$), together with the characteristic-$2$ ($n \ge 4$) border-rank drop $\ceil{n/2} - 1$ of $\wedge_n$, the exact characteristic-$2$ rank--border-rank separation $n - 2$, and the unified $2 \times 4$ dichotomy synthesis in Theorem~\ref{thm:D}—no counterpart was found in our dated prior-art search as of December 28, 2026 across arXiv, Crossref, OpenAlex, Zenodo, Hexagon, and GitHub; MathSciNet, zbMATH, paywalled journal full-text archives, and unindexed private repositories were not exhaustively searched, and no claim of priority is made.
+
+\begin{table}[htbp]
+\centering
+\caption{Locked per-theorem contribution classification, pure-\code{Init} Lean~4.37.0 identifiers, and primary-source prior-art credits.}
+\label{tab:contributions}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\textwidth}{@{}P{1.80cm}P{2.35cm}P{5.20cm}Y@{}}
+\toprule
+Result & Contribution Badge & Lean Identifier (\code{DualDichotomy.*}) & Primary-Source Prior Art \& Exact Value-Add \\
+\midrule
+Theorem~\ref{thm:A}\newline (Rank-$1$-free LB, $m \ge 1$, all $F$) & \textbf{Rediscovery + Extension} & {\scriptsize\code{matrix\_space\_no\_rank1\_border\_lb},\newline\code{wedge\_border\_lb\_choose2\_plus\_one},\newline\code{sym0\_border\_lb\_choose2\_plus\_one}} & Credits B\"urgisser--Clausen--Shokrollahi~\cite{BurgisserClausenShokrollahi1997} (Ex.~15.14 over $\C$, cited in~\cite{Wu2024,BlaserLysikov2016}), Grassmann/Segre geometry~\cite{BuczynskiLandsberg2013,JelisiejewLandsbergPal2024,Ganz2026MinimalBorderRank}, and bounded-rank spaces~\cite{Dieudonne1949,Flanders1962,AtkinsonLloyd1980QJM,Meshulam1985,deSeguinsPazzis2016}. Extends to \emph{every} field (finite and char~$p$, no algebraic closure) via elementary pure-$F[[t]]$ DVR proof in Lean~4. \\[3pt]
+Theorem~\ref{thm:B}\newline (Exact char-$2$ $\brank_F(\wedge_n)$ \& $D{=}2$ $\Tsym$, $n \ge 2$) & \textbf{Original Discovery}\textsuperscript{$\dagger$} ($n \ge 4$, $\charF 2$ \& $D{=}2$ $\Z[t]$ witness);\newline\textbf{Rediscovery + Extension / Formalization} ($n = 3$; $\Tsym$ $\charF \ne 2$) & {\scriptsize\code{sym0\_border\_ub\_all\_n},\newline\code{sym0\_exact\_border\_rank\_all\_fields},\newline\code{wedge\_char2\_exact\_border\_rank\_all\_n}} & Closes Open Problem~1 of~\cite{Crick2026ExteriorBorderRank} for all $n \ge 2$ via Hamming-wt-$\le 2$ truncation of $\{0,t\}^{n-1}$ ($\binom{n}{2}+1$ curves, $D=2$, $\Z[t]$). At $n = 3$, credits Landsberg--Teitler~\cite{LandsbergTeitler2010} (\S11), Derksen--Makam~\cite{DerksenMakam2019} (Lem.~1.13), Krishna--Makam~\cite{KrishnaMakam2021} (\S3.1), Liu~\cite{Liu2026FiveRowPermanent} (\S1), Pullagurla~\cite{Pullagurla2026Char2Det3} (Prop.~1.4). In $\charF \ne 2$, $\brank_F(\Tsym) \le R_F(\Tsym) = \binom{n}{2}+1$ already follows from Liu~\cite{Liu2026PermanentRank} (Thm.~1.2). \\[3pt]
+Theorem~\ref{thm:C1}\newline ($R_F(\Tsym)$, $n \ge 2$, $\charF F \ne 2$) & \textbf{Rediscovery + Extension / Formalization} & {\scriptsize\code{sym0\_rank\_ub\_char\_ne\_two},\newline\code{sym0\_exact\_rank\_char\_ne\_two}} & Prominently credits \textbf{Y.~Liu~\cite{Liu2026PermanentRank} (Thm.~1.2 at $k = 2$)} for proving $R_F(M_{n,2}) = \binom{n}{2} + 1$ ($n \ge 2$, $\charF \ne 2$; and~\cite{AtkinsonLloyd1980LAA,Glynn2010,IltenTeitler2016,DerksenMakam2019} at $n=3$, \cite{DezaLaurent1997} for cut matrices). Adds explicit closed-form wt-$\le 2$ sign-vector basis, exact $\Z$ inverse $C_n S_n = 4 I$ ($\Z[\frac{1}{4}]$ denominators), and Lean~4 proof. \\[3pt]
+Theorem~\ref{thm:C2}\newline ($R_F(\Tsym)$, $n \ge 2$, $\charF F = 2$) & \textbf{Formalization} & {\scriptsize\code{wedgeTensor\_eq\_sym0Tensor\_of\_charEqTwo},\newline\code{sym0\_exact\_rank\_char\_eq\_two}} & Corollary ($n \ge 2$) of $\Tsym = \wedge_n$ in $\charF 2$ plus Liu~\cite{Liu2026PermanentRank} (Thm.~6.1), Arab~\cite{Arab2026Clifford} (Thm.~2), Krishna--Makam~\cite{KrishnaMakam2021} (Thm.~1.3), and~\cite{Crick2026ExteriorBorderRank}. \\[3pt]
+Theorem~\ref{thm:D}\newline (Dual $2 \times 4$ dichotomy \& gaps, $n \ge 2$) & \textbf{Composite:} \textbf{Original Discovery}\textsuperscript{$\dagger$} (char-$2$ $n \ge 4$ drop, gap $n-2$, unified synthesis) + \textbf{Rediscovery + Extension / Formalization} (inherited legs) & {\scriptsize\code{wedge\_char\_border\_gap\_nat},\newline\code{char2\_rank\_gap\_nat},\newline\code{wedge\_all\_char\_complete},\newline\code{sym0\_all\_char\_complete},\newline\code{dual\_characteristic\_dichotomy\_all\_n},\newline\code{concrete\_dichotomy\_QRat\_GF3\_GF2}} & Combines Theorems~\ref{thm:A}--\ref{thm:C2} with imported \code{WedgeRank}~\cite{Crick2026ExteriorBorderRank} (169 public theorems, crediting~\cite{Liu2026PermanentRank,Wu2024,Gondi2025,BurgisserClausenShokrollahi1997,DerksenMakam2019,KrishnaMakam2021,Pullagurla2026Char2Det3}) into a single machine-checked $n \ge 2$, all-characteristic mirror classification. \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}
+{\scriptsize \textsuperscript{$\dagger$}No counterpart found in our dated prior-art search as of December 28, 2026 across arXiv, Crossref, OpenAlex, Zenodo, Hexagon, and GitHub; MathSciNet, zbMATH, paywalled journal full-text archives, and unindexed private repositories were not exhaustively searched, and no claim of priority is made.}
+\end{table}
+
+We situate our results within four intersecting streams of prior art:
+
+\paragraph{1. Exterior products, hollow symmetric (square-free) tensors, and $(\det_3, \operatorname{perm}_3)$.}
+For $n = 3$, the alternating tensor $\wedge_3 \cong \det_3$ and the hollow symmetric tensor $T_{\mathrm{sym0},3} \cong \operatorname{perm}_3$ form the prototypical characteristic-sensitive pair. Over $\charF F \ne 2$, Atkinson and Lloyd~\cite{AtkinsonLloyd1980LAA} (p.~20) already exhibited an explicit $\Z[\frac{1}{4}]$ rank-$4$ decomposition of $\operatorname{perm}_3$, later framed through Glynn's sign-vector permanent formula~\cite{Glynn2010} (improving Ryser's inclusion--exclusion identity~\cite{Ryser1963}), Ilten--Teitler~\cite{IltenTeitler2016}, and Derksen--Makam~\cite{DerksenMakam2019} (\code{arXiv:1709.06131v1}: Lemma~1.11 and Cor.~1.12 give $R_F(\det_3) = \brank_F(\det_3) = 5$ across every $\charF F \ne 2$; Lemma~1.13 gives $\brank_F(\operatorname{perm}_3) \ge 4$ in arbitrary characteristic; Cor.~1.14 gives $R_F(\operatorname{perm}_3) = \brank_F(\operatorname{perm}_3) = 4$ in $\charF F \ne 2$). Krishna and Makam~\cite{KrishnaMakam2021} (Thm.~1.3) established $R_F(\det_3) = 5$ over every field $F$—implying $R_F(\operatorname{perm}_3) = 5$ in characteristic~$2$—and in \S3.1 (Prop.~3.5 and Problem~3.7; numbered \S3.2 and Problem~3.5 in arXiv~v1) noted the characteristic-$2$ drop of the $9 \times 9$ Koszul flattening from rank $9$ to rank $8$. On the characteristic-$2$ upper-bound side at $n = 3$, the four-cube degree-$2$ degeneration of $x_0 x_1 x_2$ goes back to Landsberg and Teitler~\cite{LandsbergTeitler2010} (\S11) and was used by Pullagurla~\cite{Pullagurla2026Char2Det3} (Prop.~1.4) to establish $\brank_F(\det_3^{\oplus k}) = 4k$ over algebraically closed characteristic-$2$ fields (yielding $\brank_F(\wedge_3) = 4$ over arbitrary characteristic-$2$ fields~\cite{Crick2026ExteriorBorderRank}). For higher-order determinants and permanents, see~\cite{ConnerHarperLandsberg2023,HoustonGoucherJohnston2024,HanJuKim2025,HanJuKim2025Det4,HanSong2026,Han2026Monomial,Liu2026MonomialPowers}; note in particular that Conner, Huang, and Landsberg~\cite{ConnerHuangLandsberg2023} (\code{arXiv:2009.11391v1}, proving $\brank_{\C}(T_{\mathrm{cw},2}^{\boxtimes 2}) = 16$ for $T_{\mathrm{cw},2} \cong \operatorname{perm}_3$) is distinct from Conner, Gesmundo, Landsberg, and Ventura~\cite{ConnerGesmundoLandsbergVentura2022} (\code{arXiv:1909.04785}, on Kronecker powers and Strassen's laser method).
+
+For general $n \ge 2$, Ye and Lim~\cite{YeLim2018} established exact rank $\binom{n+1}{2}$ for \emph{full} symmetric matrix--vector multiplication (\S14, Thm.~10)—contrasting sharply with hollow symmetric $\Tsym$, whose rank drops by $n - 1$ to $\binom{n}{2} + 1$ in $\charF F \ne 2$—and analyzed skew-symmetric multiplication $\wedge_n$ (\S15, Thm.~11, Prop.~12, Thm.~12; numbered Thm.~15.1, Prop.~15.2, Thm.~15.3 in arXiv~v2), followed by Fawzi et al.~\cite{FawziEtAl2022} (Fig.~4). In November--December 2026, Yilin Liu~\cite{Liu2026PermanentRank} (\code{hexagon:2611.01113v1}) proved two decisive ordinary-rank theorems: \textbf{Theorem~1.2} determines the exact rank $R_F(M_{n, k}) = \sum_{j=0}^{\floor{k/2}} \binom{n}{k-2j}$ of the square-free degree-$k$ multiplication tensor $M_{n, k}$ in $\charF F \ne 2$ via sign-vector character interpolation on $\{\pm 1\}^n$—specializing at $k = 2$ directly to $M_{n, 2} = \Tsym$ and $R_F(\Tsym) = \binom{n}{2} + 1$—while \textbf{Theorem~6.1} proves $R_F(\wedge_n) = \binom{n}{2} + n - 1$ over every field (independently obtained via vector Clifford products by Arab~\cite{Arab2026Clifford}, Thm.~2). In a companion preprint~\cite{Liu2026FiveRowPermanent} (\code{hexagon:2611.01116v1}, \S1), Liu gave an explicit $16$-point $\{0, t\}^4$ grid deformation modulo $z_i^2 = t z_i$ specifically for the five-row permanent; extending that construction naturally to $\{0, t\}^{n-1}$ uses $2^{n-1}$ curves (giving $4$ at $n = 3$, but exponential $2^{n-1} > \binom{n}{2} + 1$ for every $n \ge 4$). For $\wedge_n$ in $\charF F \ne 2$, complex Koszul lower bounds $\brank_{\C}(\wedge_n) \ge \ceil{n^2/2}$ were proved by Wu~\cite{Wu2024} (Cor.~1, via Sam--Weyman~\cite{SamWeyman2011}) and recovered by another route for $n \ge 3$ by Gondi~\cite{Gondi2025} (Rem.~6.1.2, Eq.~(6.1.3), via Eisenbud--Fl{\o}ystad--Weyman~\cite{EisenbudFloystadWeyman2011}), before our companion paper~\cite{Crick2026ExteriorBorderRank} resolved $\brank_F(\wedge_n) = \ceil{n^2/2}$ across all $n \ge 2$ and every $\charF F \ne 2$ while leaving characteristic~$2$ ($n \ge 4$) open.
+
+\paragraph{2. Minimal border rank and rank-$1$-free matrix spaces.}
+A concise tensor in $F^a \otimes F^b \otimes F^m$ is said to have \emph{minimal border rank} if $\brank_F(T) = m$. Over $\C$, B\"urgisser, Clausen, and Shokrollahi~\cite{BurgisserClausenShokrollahi1997} (Ch.~15, Exercise~15.14; cited in Wu~\cite{Wu2024} \S1 and Bl\"aser--Lysikov~\cite{BlaserLysikov2016}) observed that a concise matrix space containing no rank-$1$ matrix cannot have minimal border rank—a geometric incidence fact between the Segre variety and secant spaces further analyzed by Buczy\'nski--Landsberg~\cite{BuczynskiLandsberg2013}, Jelisiejew--Landsberg--Pal~\cite{JelisiejewLandsbergPal2024}, and Ganz~\cite{Ganz2026MinimalBorderRank} (Ex.~4.12, in the course of proving NP-hardness of minimal border rank in every characteristic, alongside H{\aa}stad's NP-completeness of ordinary rank~\cite{Hastad1990}). The underlying linear-algebraic classification of matrix subspaces of bounded or fixed rank (and subspaces avoiding rank~$1$) has a rich history over arbitrary fields, from Dieudonn\'e~\cite{Dieudonne1949} and Flanders~\cite{Flanders1962} through Atkinson--Lloyd~\cite{AtkinsonLloyd1980QJM}, Atkinson--Westwick~\cite{AtkinsonWestwick1983}, Meshulam~\cite{Meshulam1985}, Beasley~\cite{Beasley1999} (over $\F_2$), Manivel--Mezzetti~\cite{ManivelMezzetti2005}, de Seguins Pazzis~\cite{deSeguinsPazzis2016}, and Landsberg--Manivel~\cite{LandsbergManivel2025}. Theorem~\ref{thm:A} turns the rank-$1$-free property ($m \ge 1$) into an elementary, characteristic-free $F[[t]]$ lower bound $\brank_F(T) \ge m + 1$ over every finite or infinite field.
+
+\paragraph{3. Classical bilinear complexity, cut matrices, and symmetric tensor degenerations.}
+Border rank over formal power series was introduced by Bini, Capovani, Romani, and Lotti~\cite{BiniCapovaniRomaniLotti1979}, Bini~\cite{Bini1980}, and Sch\"onhage~\cite{Schonhage1981}, alongside classical lower-bound techniques of Strassen~\cite{Strassen1973,Strassen1983}, Ja'Ja'~\cite{JaJa1979}, Alder--Strassen~\cite{AlderStrassen1981}, Lickteig~\cite{Lickteig1984}, and Griesser~\cite{Griesser1986} (pp.~105--114). The rank--border-rank gap $R_F(T) - \brank_F(T)$ has been studied systematically in~\cite{Zuiddam2017Gap,LandsbergMichalek2017,Ottaviani2009,LandsbergOttaviani2013,Landsberg2015Explicit}; in positive characteristic and over finite fields, the distinction between algebraic ($F[[t]]$) border rank, secant-variety closure, cactus rank, and smoothable rank is examined by Buczy\'nski--Jelisiejew~\cite{BuczynskiJelisiejew2017} and Buczy\'nska--Buczy\'nski~\cite{BuczynskaBuczynski2021}. Our Mode-(A,B) symmetric witnesses in Theorems~\ref{thm:B} and~\ref{thm:C1} also touch the partially symmetric Comon literature~\cite{ComonGolubLimMourrain2008,Shitov2018Comon,GesmundoOnetoVentura2019}—confirming that for $\Tsym$ (and $\wedge_n$ in $\charF 2$), Mode-(A,B) symmetric border rank equals general algebraic border rank—while the sign-vector matrices $S_n$ of Theorem~\ref{thm:C1} sit inside the classical geometry of cut matrices $w w^\trans$ ($w \in \{\pm 1\}^n$) documented in Deza and Laurent~\cite{DezaLaurent1997}.
+
+\paragraph{4. Neighboring structured-tensor studies and pure-core Lean~4 verification.}
+Recent structured-tensor complexity studies examine Lie and Jordan structure tensors~\cite{Bari2022,Eriksson2026}, $3 \times 3$ symmetric matrix multiplication across all fields~\cite{Reed2026Sym3}, coefficient rings of structured products~\cite{Arab2026Structured}, the $7$-dimensional cross product~\cite{Hopkins2026Cross7}, flattening barriers~\cite{Mesawi2026FlatteningBarriers,Lovitz2026Barrier}, and Lean~4-certified tensor bounds~\cite{Bulgaru2026Swap,Crick2026Gram42,Crick2026OrderedBlockGram,Crick2026ExteriorBorderRank} using Lean~4~\cite{deMouraUllrich2021}. Our Lean package \code{DualDichotomy} builds directly on the zero-dependency pure-\code{Init} foundation \code{WedgeRank}~\cite{Crick2026ExteriorBorderRank}, maintaining $100\%$ axiom coverage and full offline reproducibility.
+
+\section{Preliminaries: Alternating and Hollow Symmetric Tensors over \texorpdfstring{$F[[t]]$}{F[[t]]}}
+\label{sec:prelim}
+
+We adopt the exact notation and algebraic conventions of our companion paper~\cite{Crick2026ExteriorBorderRank} so that both publications and their Lean~4.37.0 modules align $1{:}1$.
+
+\subsection{The Dual Pair \texorpdfstring{$(\wedge_n, \Tsym)$}{(wedge\_n, T\_\{sym0,n\})} and Characteristic-\texorpdfstring{$2$}{2} Coincidence}
+\label{sec:dualpair}
+
+Let $F$ be a commutative field and $n \in \N$. Write $[n] = \{0, \dots, n - 1\}$ and $\Pair(n) = \{(i, j) \in [n]^2 : i < j\}$, equipped with the canonical bijection $\Pair(n) \leftrightarrow [\binom{n}{2}]$ (\code{pairToFin} / \code{finToPair} in \pathcode{WedgeRank/Field.lean}). For each $p = (i, j) \in \Pair(n)$, define the alternating and hollow symmetric basis matrices in $F^{n \times n}$ by
+\[
+E_p = e_i \otimes e_j - e_j \otimes e_i \qquad (\code{altBasis}),
+\qquad
+H_p = e_i \otimes e_j + e_j \otimes e_i \qquad (\code{sym0Basis}).
+\]
+The subspaces they span are
+\[
+\Alt_n(F) = \Span_F \{E_p : p \in \Pair(n)\},
+\qquad
+\Sym_n^0(F) = \Span_F \{H_p : p \in \Pair(n)\},
+\]
+both of dimension $\binom{n}{2}$ over every field $F$. Note that $\Alt_n(F)$ consists of matrices with zero diagonal and $M_{ji} = -M_{ij}$, whereas $\Sym_n^0(F)$ consists of symmetric matrices with zero diagonal ($M_{ii} = 0$ and $M_{ji} = M_{ij}$).
+
+\begin{lemma}[Characteristic-$2$ Identification; \code{DualDichotomy.wedgeTensor\_eq\_sym0Tensor\_of\_charEqTwo}]
+\label{lem:char2eq}
+If $\charF F = 2$ (meaning $1 + 1 = 0$ in $F$, mechanized as \code{Field.CharEqTwo F}), then $-1 = 1$ in $F$, hence $E_p = H_p$ for every $p \in \Pair(n)$, $\Alt_n(F) = \Sym_n^0(F)$, and $\wedge_n = \Tsym$ identically as tensors in $F^n \otimes F^n \otimes F^{\Pair(n)}$.
+\end{lemma}
+
+\begin{proof}
+Since $1 + 1 = 0$ gives $-1 = 1$ (\code{Field.neg\_eq\_self\_of\_charEqTwo}), comparing~\eqref{eq:tensordefs} entrywise on $(x, y) = (i, j)$, $(x, y) = (j, i)$ (where $i \ne j$ since $i < j$), and all remaining coordinates yields $T_{\wedge_n}(x, y, p) = \Tsym(x, y, p)$ identically.
+\end{proof}
+
+\begin{remark}[Identification with Liu's $M_{n, 2}$ and $(\det_3, \operatorname{perm}_3)$]
+\label{rem:mn2}
+In the square-free graded commutative algebra $A = F[x_0, \dots, x_{n-1}] / (x_0^2, \dots, x_{n-1}^2)$ of Liu~\cite{Liu2026PermanentRank}, the bilinear product of two linear forms $u = \sum_{i=0}^{n-1} u_i x_i$ and $v = \sum_{j=0}^{n-1} v_j x_j$ in $A_2$ is
+\[
+u \cdot v \equiv \sum_{0 \le i < j < n} (u_i v_j + u_j v_i)\, x_i x_j \pmod{x_0^2, \dots, x_{n-1}^2},
+\]
+whose structure tensor $M_{n, 2}$ is identically $\Tsym$. At $n = 3$, the Hodge bijection $(1, 2) \leftrightarrow e_0$, $(0, 2) \leftrightarrow e_1$, $(0, 1) \leftrightarrow e_2$ identifies $\wedge_3 \cong \det_3$ (up to a sign on $(0, 2)$) and $T_{\mathrm{sym0}, 3} \cong \operatorname{perm}_3 = \sum_{\sigma \in S_3} e_{\sigma(0)} \otimes e_{\sigma(1)} \otimes e_{\sigma(2)}$.
+\end{remark}
+
+\subsection{Formal Power Series \texorpdfstring{$F[[t]]$}{F[[t]]}, Algebraic Border Rank, and the Imported Foundation}
+\label{sec:fps}
+
+Write $\mathrm{FPS}(F) = F[[t]] = \{f \colon \N \to F\}$ with Cauchy convolution $(f \cdot g)(d) = \sum_{s=0}^d f(s)\,g(d - s)$, multiplicative identity $1 = \code{fpsOne}$, shift-down $(\code{fpsShift}\; k\; f)(d) = f(d + k)$, and shift-up $(\code{fpsShiftUp}\; k\; f)(d) = 0$ for $d < k$ and $f(d - k)$ for $d \ge k$ (representing multiplication by $t^k$). For a general $a \times b \times m$ tensor $T \colon [a] \times [b] \times [m] \to F$ and curves $A \colon [r] \times [a] \to F[[t]]$, $B \colon [r] \times [b] \to F[[t]]$, $C \colon [r] \times [m] \to F[[t]]$, define the evaluated Mode-C slice series
+\[
+S_p(x, y)(d) := \sum_{k=0}^{r-1} \bigl(A_k(x) \cdot B_k(y) \cdot C_k(p)\bigr)(d) \qquad (\code{fpsTensorEvalM}).
+\]
+Then $\code{HasBorderRankM}\; T\; r$ asserts the existence of $D \in \N$ and $(A, B, C)$ such that $S_p(x, y)(d) = 0$ for all $d < D$ and $S_p(x, y)(D) = T(x, y, p)$ for all $x, y, p$. For tensors indexed by $\Pair(n)$ in Mode~C, \code{hasBorderRankM\_of\_hasBorderRank} converts \code{HasBorderRank n T r} directly into \code{HasBorderRankM} with $m = \binom{n}{2}$ via \code{finToPair}.
+
+We recall the two foundational ingredients imported verbatim from our companion package \code{WedgeRank}~\cite{Crick2026ExteriorBorderRank} (\doi{10.5281/zenodo.25728690}):
+
+\begin{proposition}[Imported \code{WedgeRank} Foundation~\cite{Crick2026ExteriorBorderRank}]
+\label{prop:imported}
+Let $F$ be any field.
+\begin{enumerate}[label=(\alph*),nosep,leftmargin=2.2em]
+  \item \textbf{DVR Right-Kernel Theorem (\code{WedgeRank.fps\_exists\_nonzero\_kernel}):} For every $m < N$ and every $m \times N$ matrix $V \colon [m] \times [N] \to F[[t]]$, there exists $z \colon [N] \to F[[t]]$ with $z(c_0)(0) \ne 0$ for some $c_0 \in [N]$ such that $\sum_{c=0}^{N-1} V(j, c) \cdot z(c) = 0$ in $F[[t]]$ for every $j \in [m]$.
+  \item \textbf{Ordinary Rank and Characteristic-$\ne 2$ Border Rank of $\wedge_n$:} For every $n \ge 2$, $R_F(\wedge_n) = \binom{n}{2} + n - 1$ over every field $F$ (\code{WedgeRank.wedge\_exact\_rank\_all\_fields}); and whenever $\charF F \ne 2$, $\brank_F(\wedge_n) = \ceil{n^2 / 2} = \floor{(n^2 + 1) / 2}$ (\code{WedgeRank.ExactBorderUB.wedge\_exact\_border\_rank\_all\_n}).
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Algebraic vs.\ Geometric Border Rank]
+\label{rem:algvsgeom}
+Over $\C$ (or any algebraically closed field of characteristic~$0$), formal-power-series algebraic border rank~\eqref{eq:borderdef} coincides with Zariski-closure geometric border rank by curve selection~\cite{Landsberg2012,BurgisserClausenShokrollahi1997}. Over arbitrary finite or positive-characteristic fields,~\eqref{eq:borderdef} is completely algebraic and requires neither topology nor algebraic closure; comparison with scheme-theoretic cactus and smoothable rank~\cite{BuczynskiJelisiejew2017,BuczynskaBuczynski2021} lies outside our formalization (Section~\ref{sec:open}).
+\end{remark}
+
+\section{Characteristic-Free Pure-\texorpdfstring{$F[[t]]$}{F[[t]]} DVR Lower Bound (Proof of Theorem~A)}
+\label{sec:thmA}
+
+We now establish Theorem~\ref{thm:A} directly over the discrete valuation ring $F[[t]]$, following \code{DualDichotomy/}\allowbreak\code{NoRank1LB.lean} step by step. Unlike classical geometric proofs over $\C$ that pass to Zariski limits in the Grassmannian or Segre variety~\cite{BurgisserClausenShokrollahi1997,BuczynskiLandsberg2013,JelisiejewLandsbergPal2024}, every step below is pure formal-power-series algebra valid over every finite or infinite field of arbitrary characteristic.
+
+\subsection{Valuation Factoring and Conciseness over \texorpdfstring{$F[[t]]$}{F[[t]]}}
+\label{sec:dvrlemmas}
+
+\begin{lemma}[Minimal-Valuation Factoring and Low-Degree Vanishing]
+\label{lem:dvr}
+Let $F$ be an arbitrary field.
+\begin{enumerate}[label=(\alph*),nosep,leftmargin=2.2em]
+  \item \textbf{Minimal-valuation factoring (\code{fps\_factor\_valuation}):} Let $f \colon [a] \to F[[t]]$ be a nonzero vector of formal power series (meaning $f_x(d) \ne 0$ for some $x \in [a]$ and $d \in \N$). Then there exist $v \in \N$ and $g \colon [a] \to F[[t]]$ such that $g_{x_0}(0) \ne 0$ for some $x_0 \in [a]$ and $f_x = t^v \cdot g_x$ (\code{fpsShiftUp v (g x)}) for every $x \in [a]$.
+  \item \textbf{Low-degree cancellation (\code{fps\_vanish\_lt\_of\_mul\_vanish}):} Let $D \in \N$ and $w, \rho \in F[[t]]$ satisfy $\rho(0) \ne 0$ and $(w \cdot \rho)(d) = 0$ for all $d < D$. Then $w(d) = 0$ for all $d < D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} By well-ordering of $\N$ (\code{nat\_exists\_min}, using \code{Classical.choice} without requiring decidable equality on $F$), let $v$ be the least degree for which $\exists\, x \in [a],\; f_x(v) \ne 0$, witnessed by $x_0$. Set $g_x(d) := f_x(d + v)$. Then $g_{x_0}(0) = f_{x_0}(v) \ne 0$, and for every $x$ and $d < v$, minimality of $v$ forces $f_x(d) = 0$, so $t^v \cdot g_x = f_x$ (\code{fpsShiftUp\_shift\_cancel}).
+
+\textbf{(b)} Proceed by strong induction on $d < D$. Assuming $w(i) = 0$ for all $0 \le i < d$, the degree-$d$ Cauchy product collapses to
+\[
+0 = (w \cdot \rho)(d) = \sum_{i=0}^{d-1} w(i)\,\rho(d - i) + w(d)\,\rho(0) = w(d)\,\rho(0).
+\]
+Since $F$ is a field and $\rho(0) \ne 0$, it follows that $w(d) = 0$.
+\end{proof}
+
+\begin{proposition}[Conciseness Border-Rank Lower Bound; \code{matrix\_space\_concise\_border\_lb}]
+\label{prop:concise}
+Let $F$ be an arbitrary field and $T \in F^a \otimes F^b \otimes F^m$ ($m \in \N$) have $F$-linearly independent Mode-C slices $T(\cdot, \cdot, p)$. Then $\brank_F(T) \ge m$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $\code{HasBorderRankM}\; T\; r$ holds with $r < m$, witnessed by $(D, A, B, C)$. Applying Proposition~\ref{prop:imported}(a) to the $r \times m$ matrix $C \colon [r] \times [m] \to F[[t]]$ produces $u \colon [m] \to F[[t]]$ with $u_{p_0}(0) \ne 0$ for some $p_0 \in [m]$ and $\sum_{p=0}^{m-1} C_k(p) \cdot u_p = 0$ in $F[[t]]$ for every $k \in [r]$. Fix any $(x, y) \in [a] \times [b]$. Exchanging finite sums yields
+\[
+\sum_{p=0}^{m-1} \bigl(S_p(x, y) \cdot u_p\bigr)(D)
+= \sum_{k=0}^{r-1} \Bigl(A_k(x) \cdot B_k(y) \cdot \sum_{p=0}^{m-1} C_k(p) \cdot u_p\Bigr)(D) = 0.
+\]
+On the other hand, because $S_p(x, y)(d) = 0$ for all $d < D$ and $S_p(x, y)(D) = T(x, y, p)$, the degree-$D$ coefficient of $S_p(x, y) \cdot u_p$ is precisely $u_p(0)\,T(x, y, p)$ (\code{fpsMul\_shift\_zero}). Hence $\sum_{p=0}^{m-1} u_p(0)\,T(x, y, p) = 0$ for all $(x, y)$, so linear independence forces $u_{p_0}(0) = 0$, a contradiction.
+\end{proof}
+
+\subsection{Proof of Theorem~A and Application to \texorpdfstring{$\Alt_n(F)$}{Alt\_n(F)} and \texorpdfstring{$\Sym_n^0(F)$}{Sym\_n\^{}0(F)}}
+\label{sec:thmAproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Proposition~\ref{prop:concise}, any border-rank-$r$ decomposition of $T$ satisfies $r \ge m$. Assume for contradiction that $r = m$ (with $m \ge 1$), witnessed by $(D, A, B, C)$ with Mode-C slice evaluations $S_p(x, y) = \sum_{k=0}^{m-1} A_k(x) \cdot B_k(y) \cdot C_k(p)$.
+
+\medskip\noindent
+\textbf{Step 1 (Every curve is nonzero in both Mode~A and Mode~B).}
+If some curve $k \in [m]$ had $A_k \equiv 0$ or $B_k \equiv 0$, then removing index $k$ (via \code{removeIdx} and \code{finSum\_split\_idx}, valid since $m \ge 1$) would leave a valid border-rank-$(m - 1)$ decomposition of $T$, contradicting Proposition~\ref{prop:concise} ($m \le m - 1$). Thus every $k \in [m]$ has nonzero $A_k$ and nonzero $B_k$.
+
+\medskip\noindent
+\textbf{Step 2 (Valuation normalization).}
+Applying Lemma~\ref{lem:dvr}(a) to each $A_k$ and $B_k$ gives minimal valuations $v_a(k), v_b(k) \in \N$ and normalized curve vectors $A'_k \colon [a] \to F[[t]]$, $B'_k \colon [b] \to F[[t]]$ satisfying
+\[
+A_k = t^{v_a(k)} A'_k, \qquad B_k = t^{v_b(k)} B'_k, \qquad A'_k(0) \ne 0, \qquad B'_k(0) \ne 0.
+\]
+Define $C'_k(p) := t^{v_a(k) + v_b(k)} C_k(p) \in F[[t]]$. Because $t^v$ shifts commute with Cauchy multiplication (\code{fpsMul\_shiftUp\_left}, \code{fpsMul\_shiftUp\_right}, \code{fpsShiftUp\_add}), the normalized curves $(A', B', C')$ evaluate to the exact same slice series $S_p(x, y)$ as $(A, B, C)$. Set $R_k(x, y) := A'_k(x) \cdot B'_k(y) \in F[[t]]$.
+
+\medskip\noindent
+\textbf{Step 3 (Augmented right kernel of $[C' \mid e_0]$).}
+Since $m \ge 1$, index $k_0 := 0 \in [m]$ exists. Form the $m \times (m + 1)$ matrix $V \colon [m] \times [m + 1] \to F[[t]]$ whose first $m$ columns are $C'$ and whose $(m + 1)$-st column is the standard basis vector $e_0$ (entry $1$ at row $k_0 = 0$ and $0$ at all rows $j \ne 0$). Applying Proposition~\ref{prop:imported}(a) to $V$ (since $m < m + 1$) yields $z = (u_0, \dots, u_{m-1}, w) \in (F[[t]])^{m+1}$ with $(u(0), w(0)) \ne (0, 0)$ such that
+\begin{equation}
+\label{eq:augrel}
+\sum_{p=0}^{m-1} C'_j(p) \cdot u_p + \delta_{j, 0}\, w = 0 \qquad \text{in } F[[t]] \quad (\forall\, j \in [m]).
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 4 (Master identity and low-degree vanishing of $w$).}
+Multiplying~\eqref{eq:augrel} by $R_j(x, y)$ and summing over $j \in [m]$ gives the exact formal-power-series identity
+\begin{equation}
+\label{eq:master}
+w \cdot R_0(x, y) + \sum_{p=0}^{m-1} S_p(x, y) \cdot u_p = 0 \qquad \text{in } F[[t]] \quad (\forall\, x \in [a],\; y \in [b]).
+\end{equation}
+By Step~2, choose $x_0 \in [a]$ and $y_0 \in [b]$ with $A'_0(x_0)(0) \ne 0$ and $B'_0(y_0)(0) \ne 0$; then $R_0(x_0, y_0)(0) = A'_0(x_0)(0)\,B'_0(y_0)(0) \ne 0$. Because every $S_p(x_0, y_0)$ vanishes in all degrees $d < D$,~\eqref{eq:master} implies $(w \cdot R_0(x_0, y_0))(d) = 0$ for all $d < D$. By Lemma~\ref{lem:dvr}(b),
+\[
+w(d) = 0 \qquad \text{for all } d < D.
+\]
+
+\medskip\noindent
+\textbf{Step 5 (Degree-$D$ extraction and dichotomy contradiction).}
+Since both $w$ and every $S_p(x, y)$ vanish in all degrees $< D$, extracting the degree-$D$ coefficient of~\eqref{eq:master} yields, for every $(x, y) \in [a] \times [b]$,
+\begin{equation}
+\label{eq:degD}
+w(D)\,\bigl(A'_0(x)(0)\,B'_0(y)(0)\bigr) + \sum_{p=0}^{m-1} u_p(0)\,T(x, y, p) = 0.
+\end{equation}
+Now split on whether $w(D) = 0$:
+\begin{itemize}[nosep,leftmargin=2em]
+  \item \emph{Case 1: $w(D) = 0$.} Equation~\eqref{eq:degD} reduces to $\sum_p u_p(0)\,T(\cdot, \cdot, p) = 0$, so linear independence of the slices forces $u_p(0) = 0$ for all $p \in [m]$. Moreover, $w(0) = 0$ holds in \emph{both} subcases $D = 0$ (where $w(0) = w(D) = 0$) and $D \ge 1$ (where $0 < D$ gives $w(0) = 0$ from Step~4). Thus $(u(0), w(0)) = (0, 0)$, contradicting Step~3.
+  \item \emph{Case 2: $w(D) \ne 0$.} Multiplying~\eqref{eq:degD} by $-w(D)^{-1}$ writes the nonzero rank-$1$ matrix $A'_0(0) \otimes B'_0(0)$ (nonzero at $(x_0, y_0)$) as the $F$-linear combination $\sum_{p=0}^{m-1} \bigl(-w(D)^{-1} u_p(0)\bigr)\,T(\cdot, \cdot, p)$ in the slice span of $T$, directly contradicting the rank-$1$-free hypothesis.
+\end{itemize}
+Both cases are impossible, so $r \ge m + 1$.
+\end{proof}
+
+\begin{proposition}[Rank-$1$-Free Obstruction for $\Alt_n(F)$ and $\Sym_n^0(F)$]
+\label{prop:norank1}
+For every $n \ge 2$ and every field $F$ (arbitrary characteristic, including $\charF F = 2$):
+\begin{enumerate}[label=(\alph*),nosep,leftmargin=2.2em]
+  \item The $\binom{n}{2}$ slices $\{E_p\}_{p \in \Pair(n)}$ of $\wedge_n$ and the $\binom{n}{2}$ slices $\{H_p\}_{p \in \Pair(n)}$ of $\Tsym$ are each $F$-linearly independent (\code{alt\_slices\_linIndep}, \code{sym0\_slices\_linIndep}).
+  \item Neither $\Alt_n(F)$ nor $\Sym_n^0(F)$ contains any nonzero rank-$1$ matrix $u \otimes v$ (\code{alt\_no\_rank1\_in\_span}, \code{sym0\_no\_rank1\_in\_span}).
+\end{enumerate}
+Consequently, $\brank_F(\wedge_n) \ge \binom{n}{2} + 1$, $\brank_F(\Tsym) \ge \binom{n}{2} + 1$, and $R_F(\Tsym) \ge \binom{n}{2} + 1$.
+\end{proposition}
+
+\begin{proof}
+\textbf{(a)} Evaluating $\sum_p \alpha_p E_p$ or $\sum_p \alpha_p H_p$ at $(q_1, q_2)$ for any $q = (q_1, q_2) \in \Pair(n)$ (so $q_1 < q_2$) picks out $\alpha_q$ uniquely.
+
+\textbf{(b)} Suppose $u, v \in F^n$ satisfy $u_{x_0} \ne 0$, $v_{y_0} \ne 0$, and $u \otimes v \in \Alt_n(F)$ (respectively, $\Sym_n^0(F)$). Because every matrix in both spaces has zero diagonal, $u_i v_i = 0$ for all $i \in [n]$. Taking $i = x_0$ with $u_{x_0} \ne 0$ forces $v_{x_0} = 0$, and taking $i = y_0$ with $v_{y_0} \ne 0$ forces $u_{y_0} = 0$. On the other hand, skew-symmetry of $\Alt_n(F)$ gives $u_{x_0} v_{y_0} + u_{y_0} v_{x_0} = 0$, while symmetry of $\Sym_n^0(F)$ gives $u_{x_0} v_{y_0} = u_{y_0} v_{x_0}$. In either case, substituting $u_{y_0} = v_{x_0} = 0$ forces $u_{x_0} v_{y_0} = 0$, contradicting $u_{x_0} \ne 0$ and $v_{y_0} \ne 0$. Since $n \ge 2$ gives $m = \binom{n}{2} \ge 1$, Theorem~\ref{thm:A} yields $\brank_F(\wedge_n) \ge \binom{n}{2} + 1$ and $R_F(\Tsym) \ge \brank_F(\Tsym) \ge \binom{n}{2} + 1$.
+\end{proof}
+
+\begin{remark}[Quadratic Gain over Characteristic-$2$ Koszul Flattenings]
+\label{rem:koszulgain}
+In characteristic~$2$, the Koszul flattening $K_n$ of~\cite{Crick2026ExteriorBorderRank} (Cor.~1.1 and Open Problem~1) yields only $\brank_F(\wedge_n) \ge \ceil{n(n+1)/3} \sim \frac{1}{3}n^2$ because $\dim(\ker K_n) = \binom{n}{3}$. Theorem~\ref{thm:A} requires zero Koszul structure and improves the lower bound to $\binom{n}{2} + 1 \sim \frac{1}{2}n^2$—strictly surpassing $\ceil{n(n+1)/3}$ for every $n \ge 5$ (matching $7 = 7$ at $n = 4$, then $11 > 10$ at $n = 5$, $16 > 14$ at $n = 6$, $22 > 19$ at $n = 7$, $29 > 24$ at $n = 8$, and $67 > 52$ at $n = 12$) and hitting the exact border rank on the nose. Table~\ref{tab:cutinverse} also records an independent exhaustive verification over $\F_2^n$ ($n = 2, \dots, 6$; \pathcode{checks.py} \code{P10}) inspecting all $(2^n - 1)^2$ nonzero rank-$1$ matrices (up to $3{,}969$ at $n = 6$, including $602$ zero-diagonal matrices) and confirming $0$ lie in $\Alt_n(\F_2) = \Sym_n^0(\F_2)$.
+\end{remark}
+
+\section{Universal Constant-Degree-\texorpdfstring{$2$}{2} \texorpdfstring{$\Z[t]$}{Z[t]} Degeneration (Proof of Theorem~B)}
+\label{sec:thmB}
+
+We now construct the universal matching upper bound $\brank_F(\Tsym) \le \binom{n}{2} + 1$ over every field $F$, immediately resolving Open Problem~1 of~\cite{Crick2026ExteriorBorderRank} in characteristic~$2$.
+
+\subsection{From the Exponential Hypercube to Hamming Weight \texorpdfstring{$\le 2$}{<= 2}}
+\label{sec:truncation}
+
+For the $5$-row permanent tensor, Liu~\cite{Liu2026FiveRowPermanent} (\S1) introduced a $16$-point $\{0, t\}^4$ grid deformation modulo $z_i^2 = t z_i$. Extending that idea to general $n$ yields the $2^{n-1}$-point hypercube $\{e_0 + t \sum_{i \in S} e_i : S \subseteq \{1, \dots, n - 1\}\}$, which recovers the four-cube identity at $n = 3$~\cite{LandsbergTeitler2010,Pullagurla2026Char2Det3} but grows exponentially as $2^{n-1}$ for $n \ge 4$ ($8, 16, 32, 64, 128, \dots, 2048$ for $n = 4, \dots, 12$).
+
+Because $\Tsym$ is a \emph{bilinear} ($k = 2$) tensor, every outer product $v(t) \otimes v(t)$ couples at most two coordinates $e_i \otimes e_j$ at a time. Consequently, every subset $S \subseteq \{1, \dots, n - 1\}$ of cardinality $|S| \ge 3$ is completely unnecessary: truncating the $\{0, t\}^{n-1}$ hypercube to subsets of Hamming weight $|S| \le 2$ leaves exactly
+\begin{equation}
+\label{eq:split}
+1 + (n - 1) + \binom{n - 1}{2} = \binom{n}{2} + 1
+\end{equation}
+curves (\code{choose2\_plus\_one\_split})—cutting $2^{n-1}$ down to $\binom{n}{2} + 1$ while keeping the degeneration degree fixed at $D = 2$ and keeping every coefficient in $\{-1, 0, +1\} \subset \Z$!
+
+\subsection{Explicit \texorpdfstring{$\Z[t]$}{Z[t]} Curves and Exact Cancellation Proof}
+\label{sec:thmBproof}
+
+Index the $\binom{n}{2} + 1$ curves via the disjoint partition~\eqref{eq:split} (\code{idx0}, \code{idxSingle}, \code{idxPair} in \code{DualDichotomy/}\allowbreak\code{Sym0AndChar2.lean}):
+\begin{align*}
+\text{weight } 0\;\; (1 \text{ curve}): &\qquad v_0(t) = e_0,\\
+\text{weight } 1\;\; (n - 1 \text{ curves}): &\qquad v_i(t) = e_0 + t e_i \qquad (1 \le i < n),\\
+\text{weight } 2\;\; \Bigl(\binom{n-1}{2} \text{ curves}\Bigr): &\qquad v_{i,j}(t) = e_0 + t e_i + t e_j \qquad (1 \le i < j < n).
+\end{align*}
+Set both Mode-A and Mode-B curve families equal to $v_k(t)$ (\code{sym0CurveA}, so every rank-$1$ matrix curve is symmetric: $v_k(t)^{\otimes 2} = v_k(t) \otimes v_k(t)$). Define the Mode-C polynomial coefficients $c_k(t)_p \in \Z[t]$ (\code{sym0CurveC}) for each slice $p = (p_1, p_2) \in \Pair(n)$ by two explicit cases:
+\begin{itemize}[nosep,leftmargin=2em]
+  \item \textbf{Boundary slice $p = (0, j)$ ($1 \le j < n$):} $c_0(t)_{(0, j)} = -t$, $c_j(t)_{(0, j)} = +t$, and $c_k(t)_{(0, j)} = 0$ for all other $k$.
+  \item \textbf{Interior slice $p = (i, j)$ ($1 \le i < j < n$):} $c_0(t)_{(i, j)} = +1$, $c_i(t)_{(i, j)} = -1$, $c_j(t)_{(i, j)} = -1$, $c_{\{i,j\}}(t)_{(i, j)} = +1$, and $c_k(t)_{(i, j)} = 0$ for all other $k$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+We evaluate $\sum_k c_k(t)_p \, v_k(t)^{\otimes 2}$ directly in $\Z[t]^{n \times n}$ (hence over every commutative field $F$ without inverting~$2$).
+
+\medskip\noindent
+\textbf{Case 1: Boundary slice $p = (0, j)$ with $1 \le j < n$.}
+Only $k \in \{0, j\}$ contribute (\code{finSum\_two\_support}, private):
+\begin{align}
+\sum_k c_k(t)_{(0,j)}\, v_k(t)^{\otimes 2}
+&= t\bigl((e_0 + t e_j)^{\otimes 2} - e_0^{\otimes 2}\bigr) \notag\\
+&= t\bigl(e_0^{\otimes 2} + t(e_0 \otimes e_j + e_j \otimes e_0) + t^2 e_j^{\otimes 2} - e_0^{\otimes 2}\bigr) \notag\\
+&= t^2 H_{(0, j)} + t^3 e_j^{\otimes 2}. \label{eq:bdydeg2}
+\end{align}
+Thus degrees $d = 0$ and $d = 1$ vanish identically, degree $d = 2$ equals $H_{(0, j)}$ identically, and the degree-$3$ tail is exactly $e_j^{\otimes 2}$.
+
+\medskip\noindent
+\textbf{Case 2: Interior slice $p = (i, j)$ with $1 \le i < j < n$.}
+Only the four distinct indices $k \in \{0, i, j, \{i, j\}\}$ contribute (\code{finSum\_four\_support}, private):
+\begin{align}
+\sum_k c_k(t)_{(i,j)}\, v_k(t)^{\otimes 2}
+&= (e_0 + t e_i + t e_j)^{\otimes 2} - (e_0 + t e_i)^{\otimes 2} - (e_0 + t e_j)^{\otimes 2} + e_0^{\otimes 2} \notag\\
+&= \bigl(e_0^{\otimes 2} + t H_{(0,i)} + t H_{(0,j)} + t^2 e_i^{\otimes 2} + t^2 e_j^{\otimes 2} + t^2 H_{(i,j)}\bigr) \notag\\
+&\quad - \bigl(e_0^{\otimes 2} + t H_{(0,i)} + t^2 e_i^{\otimes 2}\bigr) - \bigl(e_0^{\otimes 2} + t H_{(0,j)} + t^2 e_j^{\otimes 2}\bigr) + e_0^{\otimes 2} \notag\\
+&= t^2 H_{(i, j)}. \label{eq:intdeg2}
+\end{align}
+Not only do degrees $d = 0$ and $d = 1$ cancel identically over $\Z[t]$, but the identity~\eqref{eq:intdeg2} is \emph{exact} with zero $O(t^3)$ error!
+
+Combining~\eqref{eq:bdydeg2} and~\eqref{eq:intdeg2} (writing $\delta_p \in F^{\Pair(n)}$ for the standard Mode-C basis vector indexed by $p \in \Pair(n)$) yields
+\[
+\sum_{k=0}^{\binom{n}{2}} v_k(t) \otimes v_k(t) \otimes c_k(t) = t^2 \Tsym + t^3 \sum_{j=1}^{n-1} e_j^{\otimes 2} \otimes \delta_{(0, j)} \qquad \text{in } \Z[t],
+\]
+establishing $\brank_F(\Tsym) \le \binom{n}{2} + 1$ over every field $F$ (\code{sym0\_border\_ub\_all\_n}). Pairing with Theorem~\ref{thm:A} (\code{sym0\_border\_lb\_choose2\_plus\_one}) gives $\brank_F(\Tsym) = \binom{n}{2} + 1$ (\code{sym0\_exact\_border\_rank\_all\_fields}). Finally, when $\charF F = 2$, Lemma~\ref{lem:char2eq} gives $\wedge_n = \Tsym$, yielding $\brank_F(\wedge_n) = \binom{n}{2} + 1$, formalized in Lean as \code{wedge\_char2\_exact\_border\_rank\_all\_n}.
+\end{proof}
+
+\subsection{Worked Example (\texorpdfstring{$n = 4$}{n = 4}): Closing \texorpdfstring{$\{7, 8\} \to 7$}{\{7, 8\} -> 7} in Characteristic \texorpdfstring{$2$}{2}}
+\label{sec:worked4}
+
+Open Problem~1 of~\cite{Crick2026ExteriorBorderRank} narrowed $\brank_{\F_2}(\wedge_4)$ to $\{7, 8\}$. Theorem~\ref{thm:B} resolves it sharply to $7$ via the seven $\Z[t]$ linear curves obtained by dropping the single weight-$3$ vertex $e_0 + t(e_1 + e_2 + e_3)$ from the $8$-vertex cube $\{0, t\}^3$:
+\begin{align*}
+v_0 &= e_0, & v_1 &= e_0 + t e_1, & v_2 &= e_0 + t e_2, & v_3 &= e_0 + t e_3,\\
+v_{12} &= e_0 + t(e_1 + e_2), & v_{13} &= e_0 + t(e_1 + e_3), & v_{23} &= e_0 + t(e_2 + e_3).
+\end{align*}
+Over $\F_2[t]$ (where $-1 = 1$ and $H_p = E_p$), the six slices of $\wedge_4$ are recovered at $t^2$ by
+\[
+t(v_j^{\otimes 2} + v_0^{\otimes 2}) = t^2 E_{(0, j)} + t^3 e_j^{\otimes 2} \;\; (j \in \{1, 2, 3\}),
+\qquad
+v_{ij}^{\otimes 2} + v_i^{\otimes 2} + v_j^{\otimes 2} + v_0^{\otimes 2} = t^2 E_{(i, j)} \;\; (1 \le i < j \le 3).
+\]
+Figure~\ref{fig:mechanisms}(a) depicts this Hamming-weight-$\le 2$ truncation and the exponential-to-quadratic collapse $2^{n-1} \to \binom{n}{2} + 1$.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}\definecolor{okYellow}{HTML}{F0E442}\definecolor{okBlue}{HTML}{0072B2}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.2}{8.8}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.6}{8.0}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.0}{7.2}\selectfont}, pl/.style={inner sep=0pt, anchor=base west, font=\sffamily\fontsize{7.6}{9.2}\selectfont}, arr/.style={-{Stealth[length=3.8pt,width=2.6pt]}}]
+\node[pl] at (0,0.34) {\textbf{(a)}~Universal $D=2$ $\mathbb{Z}[t]$ wt-$\le 2$ truncation (Thm.~B)};
+\node[ti, anchor=west, text=black!65] at (0,-0.06) {Hypercube $\{0,t\}^{n-1}$ at $n=4$ ($2^3=8$ vertices $\to$ $7$ kept):};
+\node[ti, anchor=west, text=okGreen!80!black] at (0,-0.54) {\textbf{wt $0$} ($1$)};
+\draw[okGreen!80!black, line width=0.55pt, rounded corners=1.5pt, fill=okGreen!16] (2.02,-0.33) rectangle (3.67,-0.75);
+\node[ti] at (2.84,-0.54) {$v_0 = e_0$};
+\node[ti, anchor=west, text=okBlue!90!black] at (0,-1.16) {\textbf{wt $1$} ($n-1$)};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okSky!22] (2.02,-0.95) rectangle (3.00,-1.37);
+\node[ti] at (2.51,-1.16) {$v_1$};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okSky!22] (3.14,-0.95) rectangle (4.12,-1.37);
+\node[ti] at (3.63,-1.16) {$v_2$};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okSky!22] (4.26,-0.95) rectangle (5.24,-1.37);
+\node[ti] at (4.75,-1.16) {$v_3$};
+\node[ti, anchor=west, text=black!60] at (5.42,-1.16) {$v_i = e_0 + t e_i$};
+\node[ti, anchor=west, text=okBlue!90!black] at (0,-1.78) {\textbf{wt $2$} ($\binom{n-1}{2}$)};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okBlue!14] (2.02,-1.57) rectangle (3.00,-1.99);
+\node[ti] at (2.51,-1.78) {$v_{12}$};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okBlue!14] (3.14,-1.57) rectangle (4.12,-1.99);
+\node[ti] at (3.63,-1.78) {$v_{13}$};
+\draw[okBlue!90!black, line width=0.55pt, rounded corners=1.5pt, fill=okBlue!14] (4.26,-1.57) rectangle (5.24,-1.99);
+\node[ti] at (4.75,-1.78) {$v_{23}$};
+\node[ti, anchor=west, text=black!60] at (5.42,-1.78) {$v_{ij} = e_0 + t e_i + t e_j$};
+\node[ti, anchor=west, text=black!45] at (0,-2.42) {wt $\ge 3$ (drop)};
+\draw[black!35, densely dashed, line width=0.5pt, rounded corners=1.5pt, fill=black!4] (2.02,-2.21) rectangle (5.24,-2.63);
+\node[ti, text=black!45] at (3.63,-2.42) {$v_{123} = e_0 + t(e_1\!+\!e_2\!+\!e_3)$};
+\draw[okRed!65, line width=0.55pt] (2.14,-2.57) -- (5.12,-2.27);
+\node[ti, anchor=west, text=okGreen!82!black] at (5.42,-2.42) {\textbf{kept: $\binom{n}{2}+1$}};
+\draw[okGreen!75!black, line width=0.6pt, rounded corners=2pt, fill=okGreen!5] (0,-2.86) rectangle (7.60,-5.54);
+\node[ti, anchor=north west, text=okGreen!82!black] at (0.16,-2.98) {\textbf{Exact $\mathbb{Z}[t]$ cancellation (denominator-free, every field $F$):}};
+\node[ti, anchor=north west, align=left] at (0.16,-3.32) {$\bullet\;\,1\le j<n:\;\; t\bigl(v_j^{\otimes 2}-v_0^{\otimes 2}\bigr) = t^2 H_{0,j} + t^3 e_j^{\otimes 2}$\\[6pt]$\bullet\;\,1\le i<j<n:\;\; v_{ij}^{\otimes 2}-v_i^{\otimes 2}-v_j^{\otimes 2}+v_0^{\otimes 2} = t^2 H_{i,j}$\\[2pt]\hspace*{1.85cm}\textcolor{okGreen!82!black}{(exact identity over $\mathbb{Z}[t]$; zero $O(t^3)$ error!)}\\[7pt]$\Longrightarrow\;\sum_{k} v_k(t)^{\otimes 2}\!\otimes c_k(t) = t^2\!\sum_{i<j} H_{i,j}\!\otimes \delta_{(i,j)} + O(t^3)$};
+\node[ti, anchor=west, text=black!75] at (0,-5.88) {\textbf{Curve count collapse:} full hypercube $2^{n-1}$ vs.\ wt-$\le 2$ truncation $\binom{n}{2}+1$};
+\draw[black!25, line width=0.35pt] (0,-6.10) -- (7.60,-6.10);
+\node[ti, anchor=base east, text=black] at (2.63,-6.38) {$n$};
+\node[ti, anchor=base, text=black] at (2.95,-6.38) {3};
+\node[ti, anchor=base, text=black] at (3.79,-6.38) {4};
+\node[ti, anchor=base, text=black] at (4.63,-6.38) {5};
+\node[ti, anchor=base, text=black] at (5.47,-6.38) {6};
+\node[ti, anchor=base, text=black] at (6.31,-6.38) {7};
+\node[ti, anchor=base, text=black] at (7.15,-6.38) {8};
+\node[ti, anchor=base east, text=black!55] at (2.63,-6.74) {full $\{0,t\}^{n-1}$: $2^{n-1}$};
+\node[ti, anchor=base, text=black!55] at (2.95,-6.74) {4};
+\node[ti, anchor=base, text=black!55] at (3.79,-6.74) {8};
+\node[ti, anchor=base, text=black!55] at (4.63,-6.74) {16};
+\node[ti, anchor=base, text=black!55] at (5.47,-6.74) {32};
+\node[ti, anchor=base, text=black!55] at (6.31,-6.74) {64};
+\node[ti, anchor=base, text=black!55] at (7.15,-6.74) {128};
+\node[ti, anchor=base east, text=okGreen!82!black] at (2.63,-7.10) {wt $\le 2$: $\binom{n}{2}+1$};
+\node[ti, anchor=base, text=okGreen!82!black] at (2.95,-7.10) {4};
+\node[ti, anchor=base, text=okGreen!82!black] at (3.79,-7.10) {7};
+\node[ti, anchor=base, text=okGreen!82!black] at (4.63,-7.10) {11};
+\node[ti, anchor=base, text=okGreen!82!black] at (5.47,-7.10) {16};
+\node[ti, anchor=base, text=okGreen!82!black] at (6.31,-7.10) {22};
+\node[ti, anchor=base, text=okGreen!82!black] at (7.15,-7.10) {29};
+\node[pl] at (8.10,0.34) {\textbf{(b)}~Closed-form $\mathbb{Z}[\tfrac{1}{4}]$ cut inverse $C_n S_n = 4 I$ (Thm.~C1)};
+\node[ti, anchor=west, text=black!65] at (8.10,-0.06) {Exact $7\times 7$ integer factor matrices at $n=4$ ($C_4 S_4 = 4 I_7$ over $\mathbb{Z}$):};
+\node[ti, anchor=south] at (9.94,-0.50) {\textbf{$C_4$ ($\in\{-1,0,+1\}$)}};
+\node[ti, anchor=east, text=black!70] at (8.69,-1.23) {$I_4$};
+\node[ti, anchor=east, text=black!70] at (8.69,-1.57) {$H_{01}$};
+\node[ti, anchor=east, text=black!70] at (8.69,-1.91) {$H_{02}$};
+\node[ti, anchor=east, text=black!70] at (8.69,-2.25) {$H_{03}$};
+\node[ti, anchor=east, text=black!70] at (8.69,-2.59) {$H_{12}$};
+\node[ti, anchor=east, text=black!70] at (8.69,-2.93) {$H_{13}$};
+\node[ti, anchor=east, text=black!70] at (8.69,-3.27) {$H_{23}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (8.89,-1.00) {$w_0$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (9.23,-1.00) {$w_1$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (9.57,-1.00) {$w_2$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (9.91,-1.00) {$w_3$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (10.25,-1.00) {$w_{12}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (10.59,-1.00) {$w_{13}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (10.93,-1.00) {$w_{23}$};
+\fill[okBlue!72] (8.765,-1.075) rectangle (9.075,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-1.230) {$+$};
+\fill[black!6] (9.105,-1.075) rectangle (9.415,-1.385);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-1.230) {$0$};
+\fill[black!6] (9.445,-1.075) rectangle (9.755,-1.385);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-1.230) {$0$};
+\fill[black!6] (9.785,-1.075) rectangle (10.095,-1.385);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-1.230) {$0$};
+\fill[okBlue!72] (10.125,-1.075) rectangle (10.435,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-1.230) {$+$};
+\fill[okBlue!72] (10.465,-1.075) rectangle (10.775,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-1.230) {$+$};
+\fill[okBlue!72] (10.805,-1.075) rectangle (11.115,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-1.230) {$+$};
+\fill[black!6] (8.765,-1.415) rectangle (9.075,-1.725);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-1.570) {$0$};
+\fill[black!6] (9.105,-1.415) rectangle (9.415,-1.725);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-1.570) {$0$};
+\fill[okBlue!72] (9.445,-1.415) rectangle (9.755,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-1.570) {$+$};
+\fill[okBlue!72] (9.785,-1.415) rectangle (10.095,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-1.570) {$+$};
+\fill[okRed!72] (10.125,-1.415) rectangle (10.435,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-1.570) {$-$};
+\fill[okRed!72] (10.465,-1.415) rectangle (10.775,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-1.570) {$-$};
+\fill[black!6] (10.805,-1.415) rectangle (11.115,-1.725);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-1.570) {$0$};
+\fill[black!6] (8.765,-1.755) rectangle (9.075,-2.065);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-1.910) {$0$};
+\fill[okBlue!72] (9.105,-1.755) rectangle (9.415,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-1.910) {$+$};
+\fill[black!6] (9.445,-1.755) rectangle (9.755,-2.065);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-1.910) {$0$};
+\fill[okBlue!72] (9.785,-1.755) rectangle (10.095,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-1.910) {$+$};
+\fill[okRed!72] (10.125,-1.755) rectangle (10.435,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-1.910) {$-$};
+\fill[black!6] (10.465,-1.755) rectangle (10.775,-2.065);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-1.910) {$0$};
+\fill[okRed!72] (10.805,-1.755) rectangle (11.115,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-1.910) {$-$};
+\fill[black!6] (8.765,-2.095) rectangle (9.075,-2.405);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-2.250) {$0$};
+\fill[okBlue!72] (9.105,-2.095) rectangle (9.415,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-2.250) {$+$};
+\fill[okBlue!72] (9.445,-2.095) rectangle (9.755,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-2.250) {$+$};
+\fill[black!6] (9.785,-2.095) rectangle (10.095,-2.405);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-2.250) {$0$};
+\fill[black!6] (10.125,-2.095) rectangle (10.435,-2.405);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-2.250) {$0$};
+\fill[okRed!72] (10.465,-2.095) rectangle (10.775,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-2.250) {$-$};
+\fill[okRed!72] (10.805,-2.095) rectangle (11.115,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-2.250) {$-$};
+\fill[okBlue!72] (8.765,-2.435) rectangle (9.075,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-2.590) {$+$};
+\fill[okRed!72] (9.105,-2.435) rectangle (9.415,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-2.590) {$-$};
+\fill[okRed!72] (9.445,-2.435) rectangle (9.755,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-2.590) {$-$};
+\fill[black!6] (9.785,-2.435) rectangle (10.095,-2.745);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-2.590) {$0$};
+\fill[okBlue!72] (10.125,-2.435) rectangle (10.435,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-2.590) {$+$};
+\fill[black!6] (10.465,-2.435) rectangle (10.775,-2.745);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-2.590) {$0$};
+\fill[black!6] (10.805,-2.435) rectangle (11.115,-2.745);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-2.590) {$0$};
+\fill[okBlue!72] (8.765,-2.775) rectangle (9.075,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-2.930) {$+$};
+\fill[okRed!72] (9.105,-2.775) rectangle (9.415,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-2.930) {$-$};
+\fill[black!6] (9.445,-2.775) rectangle (9.755,-3.085);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-2.930) {$0$};
+\fill[okRed!72] (9.785,-2.775) rectangle (10.095,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-2.930) {$-$};
+\fill[black!6] (10.125,-2.775) rectangle (10.435,-3.085);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-2.930) {$0$};
+\fill[okBlue!72] (10.465,-2.775) rectangle (10.775,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-2.930) {$+$};
+\fill[black!6] (10.805,-2.775) rectangle (11.115,-3.085);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-2.930) {$0$};
+\fill[okBlue!72] (8.765,-3.115) rectangle (9.075,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (8.920,-3.270) {$+$};
+\fill[black!6] (9.105,-3.115) rectangle (9.415,-3.425);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.260,-3.270) {$0$};
+\fill[okRed!72] (9.445,-3.115) rectangle (9.755,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.600,-3.270) {$-$};
+\fill[okRed!72] (9.785,-3.115) rectangle (10.095,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (9.940,-3.270) {$-$};
+\fill[black!6] (10.125,-3.115) rectangle (10.435,-3.425);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.280,-3.270) {$0$};
+\fill[black!6] (10.465,-3.115) rectangle (10.775,-3.425);
+\node[inner sep=0pt, text=black!35, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.620,-3.270) {$0$};
+\fill[okBlue!72] (10.805,-3.115) rectangle (11.115,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (10.960,-3.270) {$+$};
+\draw[black!50, line width=0.45pt] (8.750,-1.060) rectangle (11.130,-3.440);
+\node[sm] at (11.40,-2.25) {$\times$};
+\node[ti, anchor=south] at (13.51,-0.50) {\textbf{$S_4$ ($\in\{\pm 1\}$)}};
+\node[ti, anchor=east, text=black!70] at (12.26,-1.23) {$w_0$};
+\node[ti, anchor=east, text=black!70] at (12.26,-1.57) {$w_1$};
+\node[ti, anchor=east, text=black!70] at (12.26,-1.91) {$w_2$};
+\node[ti, anchor=east, text=black!70] at (12.26,-2.25) {$w_3$};
+\node[ti, anchor=east, text=black!70] at (12.26,-2.59) {$w_{12}$};
+\node[ti, anchor=east, text=black!70] at (12.26,-2.93) {$w_{13}$};
+\node[ti, anchor=east, text=black!70] at (12.26,-3.27) {$w_{23}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (12.46,-1.00) {$I_4$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (12.80,-1.00) {$H_{01}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (13.14,-1.00) {$H_{02}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (13.48,-1.00) {$H_{03}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (13.82,-1.00) {$H_{12}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (14.16,-1.00) {$H_{13}$};
+\node[ti, rotate=55, anchor=west, text=black!70] at (14.50,-1.00) {$H_{23}$};
+\fill[okBlue!72] (12.335,-1.075) rectangle (12.645,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-1.230) {$+$};
+\fill[okBlue!72] (12.675,-1.075) rectangle (12.985,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-1.230) {$+$};
+\fill[okBlue!72] (13.015,-1.075) rectangle (13.325,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-1.230) {$+$};
+\fill[okBlue!72] (13.355,-1.075) rectangle (13.665,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-1.230) {$+$};
+\fill[okBlue!72] (13.695,-1.075) rectangle (14.005,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-1.230) {$+$};
+\fill[okBlue!72] (14.035,-1.075) rectangle (14.345,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-1.230) {$+$};
+\fill[okBlue!72] (14.375,-1.075) rectangle (14.685,-1.385);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-1.230) {$+$};
+\fill[okBlue!72] (12.335,-1.415) rectangle (12.645,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-1.570) {$+$};
+\fill[okRed!72] (12.675,-1.415) rectangle (12.985,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-1.570) {$-$};
+\fill[okBlue!72] (13.015,-1.415) rectangle (13.325,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-1.570) {$+$};
+\fill[okBlue!72] (13.355,-1.415) rectangle (13.665,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-1.570) {$+$};
+\fill[okRed!72] (13.695,-1.415) rectangle (14.005,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-1.570) {$-$};
+\fill[okRed!72] (14.035,-1.415) rectangle (14.345,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-1.570) {$-$};
+\fill[okBlue!72] (14.375,-1.415) rectangle (14.685,-1.725);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-1.570) {$+$};
+\fill[okBlue!72] (12.335,-1.755) rectangle (12.645,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-1.910) {$+$};
+\fill[okBlue!72] (12.675,-1.755) rectangle (12.985,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-1.910) {$+$};
+\fill[okRed!72] (13.015,-1.755) rectangle (13.325,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-1.910) {$-$};
+\fill[okBlue!72] (13.355,-1.755) rectangle (13.665,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-1.910) {$+$};
+\fill[okRed!72] (13.695,-1.755) rectangle (14.005,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-1.910) {$-$};
+\fill[okBlue!72] (14.035,-1.755) rectangle (14.345,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-1.910) {$+$};
+\fill[okRed!72] (14.375,-1.755) rectangle (14.685,-2.065);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-1.910) {$-$};
+\fill[okBlue!72] (12.335,-2.095) rectangle (12.645,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-2.250) {$+$};
+\fill[okBlue!72] (12.675,-2.095) rectangle (12.985,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-2.250) {$+$};
+\fill[okBlue!72] (13.015,-2.095) rectangle (13.325,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-2.250) {$+$};
+\fill[okRed!72] (13.355,-2.095) rectangle (13.665,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-2.250) {$-$};
+\fill[okBlue!72] (13.695,-2.095) rectangle (14.005,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-2.250) {$+$};
+\fill[okRed!72] (14.035,-2.095) rectangle (14.345,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-2.250) {$-$};
+\fill[okRed!72] (14.375,-2.095) rectangle (14.685,-2.405);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-2.250) {$-$};
+\fill[okBlue!72] (12.335,-2.435) rectangle (12.645,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-2.590) {$+$};
+\fill[okRed!72] (12.675,-2.435) rectangle (12.985,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-2.590) {$-$};
+\fill[okRed!72] (13.015,-2.435) rectangle (13.325,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-2.590) {$-$};
+\fill[okBlue!72] (13.355,-2.435) rectangle (13.665,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-2.590) {$+$};
+\fill[okBlue!72] (13.695,-2.435) rectangle (14.005,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-2.590) {$+$};
+\fill[okRed!72] (14.035,-2.435) rectangle (14.345,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-2.590) {$-$};
+\fill[okRed!72] (14.375,-2.435) rectangle (14.685,-2.745);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-2.590) {$-$};
+\fill[okBlue!72] (12.335,-2.775) rectangle (12.645,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-2.930) {$+$};
+\fill[okRed!72] (12.675,-2.775) rectangle (12.985,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-2.930) {$-$};
+\fill[okBlue!72] (13.015,-2.775) rectangle (13.325,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-2.930) {$+$};
+\fill[okRed!72] (13.355,-2.775) rectangle (13.665,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-2.930) {$-$};
+\fill[okRed!72] (13.695,-2.775) rectangle (14.005,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-2.930) {$-$};
+\fill[okBlue!72] (14.035,-2.775) rectangle (14.345,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-2.930) {$+$};
+\fill[okRed!72] (14.375,-2.775) rectangle (14.685,-3.085);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-2.930) {$-$};
+\fill[okBlue!72] (12.335,-3.115) rectangle (12.645,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.490,-3.270) {$+$};
+\fill[okBlue!72] (12.675,-3.115) rectangle (12.985,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (12.830,-3.270) {$+$};
+\fill[okRed!72] (13.015,-3.115) rectangle (13.325,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.170,-3.270) {$-$};
+\fill[okRed!72] (13.355,-3.115) rectangle (13.665,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.510,-3.270) {$-$};
+\fill[okRed!72] (13.695,-3.115) rectangle (14.005,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (13.850,-3.270) {$-$};
+\fill[okRed!72] (14.035,-3.115) rectangle (14.345,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.190,-3.270) {$-$};
+\fill[okBlue!72] (14.375,-3.115) rectangle (14.685,-3.425);
+\node[inner sep=0pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont] at (14.530,-3.270) {$+$};
+\draw[black!50, line width=0.45pt] (12.320,-1.060) rectangle (14.700,-3.440);
+\node[ti, anchor=west] at (8.10,-3.72) {\textcolor{okBlue!72}{\rule[-0.05ex]{0.17cm}{0.17cm}}~$+1$\;\;\textcolor{okRed!72}{\rule[-0.05ex]{0.17cm}{0.17cm}}~$-1$\;\;\textcolor{black!15}{\rule[-0.05ex]{0.17cm}{0.17cm}}~$0$\quad$\Longrightarrow\;\; \mathbf{C_4 S_4 = 4\,I_7}$};
+\draw[okBlue!80!black, line width=0.6pt, rounded corners=2pt, fill=okSky!7] (8.10,-4.02) rectangle (15.70,-7.52);
+\node[ti, anchor=north west, text=okBlue!90!black] at (8.26,-4.14) {\textbf{Closed-form $\mathbb{Z}[\tfrac{1}{4}]$ witness for all $n\ge 2$ ($\operatorname{char} F\neq 2$):}};
+\node[ti, anchor=north west, align=left] at (8.26,-4.46) {$w_0 = \mathbf{1}$,\;\; $w_i = \mathbf{1}-2e_i$,\;\; $w_{ij} = \mathbf{1}-2e_i-2e_j \in \{\pm 1\}^n$.\\[5pt]$\bullet\;\,1\le i<j<n:\;\; H_{ij} = \tfrac{1}{4}\bigl(w_0^{\otimes 2}-w_i^{\otimes 2}-w_j^{\otimes 2}+w_{ij}^{\otimes 2}\bigr)$\\[5pt]$\bullet\;\,1\le i<n:\;\; H_{0i} = \tfrac{4-n}{4}\bigl(w_0^{\otimes 2}-w_i^{\otimes 2}\bigr)$\\[2.5pt]\hspace*{2.05cm}${}+ \tfrac{1}{4}\sum_{1\le j<n,\,j\neq i}\bigl(w_j^{\otimes 2}-w_{\{i,j\}}^{\otimes 2}\bigr)$\\[5.5pt]Denominators divide $4$ (independent of $n$); at $n=3$,\\[2pt]$S_3 = C_3 = H_4$ ($4\times 4$ Walsh--Hadamard, $H_4^2 = 4\,I_4$).};
+\end{tikzpicture}
+\caption{The two explicit algebraic constructions in \texttt{DualDichotomy/Sym0AndChar2.lean} (all $n \ge 2$). \textbf{(a)}~Universal constant-degree $D=2$ $\mathbb{Z}[t]$ degeneration (Theorem~B, $n \ge 2$): truncating the $\{0,t\}^{n-1}$ hypercube from $2^{n-1}$ points to Hamming weight $\le 2$ keeps $1+(n-1)+\binom{n-1}{2}=\binom{n}{2}+1$ Mode-(A,B) symmetric curves ($29$ instead of $128$ at $n=8$), producing $t^2 T_{\mathrm{sym0},n}+O(t^3)$ over $\mathbb{Z}[t]$ with zero $O(t^3)$ tail on every interior pair $1\le i<j<n$, and giving $\underline{R}_F(\wedge_n)=\binom{n}{2}+1$ in $\operatorname{char} F=2$. \textbf{(b)}~Closed-form weight-$\le 2$ sign-vector cut-matrix decomposition (Theorem~C1, $n \ge 2$, upgrading Liu~2026 Thm.~1.2 at $k=2$): the exact integer matrix $C_n$ satisfies $C_n S_n = 4\,I_{\binom{n}{2}+1}$ over $\mathbb{Z}$ (illustrated at $n=4$ with $C_4\in\{-1,0,+1\}^{7\times 7}$, checked for $n=2,\dots,12$), yielding universal $\mathbb{Z}[\tfrac{1}{4}]$ denominators independent of $n$.}
+\label{fig:mechanisms}
+\end{figure}
+
+\begin{remark}[Mode-(A,B) Partial Symmetry and Comon-Type Equality]
+\label{rem:partialsym}
+In Theorem~\ref{thm:B}, every rank-$1$ curve satisfies $A_k(t) = B_k(t) = v_k(t)$. Hence for every $n \ge 2$ and every field $F$, the Mode-(A,B) partially symmetric algebraic border rank of $\Tsym$ (and of $\wedge_n$ in characteristic~$2$) equals its unrestricted algebraic border rank $\binom{n}{2} + 1$ (cf.~\cite{ComonGolubLimMourrain2008,Shitov2018Comon,GesmundoOnetoVentura2019}). In contrast, over $\charF F \ne 2$, $\wedge_n$ is skew-symmetric and cannot be written as a sum of symmetric rank-$1$ matrices $v_k(t)^{\otimes 2}$ at all—which is precisely why the \code{N03} and \code{N04} controls in \pathcode{repro/checks.py} immediately reject the curves~\eqref{eq:bdydeg2}--\eqref{eq:intdeg2} when tested against $\wedge_n$ over $\F_3$ or $\Z$.
+\end{remark}
+
+\section{Closed-Form \texorpdfstring{$\Z[\frac{1}{4}]$}{Z[1/4]} Cut Inverse and Ordinary Rank of \texorpdfstring{$\Tsym$}{T\_\{sym0,n\}} (Theorems~C1 and~C2)}
+\label{sec:thmC}
+
+In characteristic $\ne 2$, Yilin Liu~\cite{Liu2026PermanentRank} (Theorem~1.2 at $k = 2$) proved $R_F(\Tsym) = R_F(M_{n, 2}) = \binom{n}{2} + 1$ by showing that the $2^n$ sign-vector outer products $\{w^{\otimes 2} : w \in \{\pm 1\}^n\}$ span the $(\binom{n}{2} + 1)$-dimensional space $\Span_F(\{I_n\} \cup \Sym_n^0(F))$ and selecting a basis of size $\binom{n}{2} + 1$. Here we provide an explicit closed-form basis—using the exact same Hamming-weight-$\le 2$ indexing as Theorem~\ref{thm:B}—together with an explicit integer inverse matrix $C_n$ satisfying $C_n S_n = 4 I_{\binom{n}{2} + 1}$ over $\Z$ for every $n \ge 2$, and formalize both $\charF F \ne 2$ and $\charF F = 2$ in pure-\code{Init} Lean~4.37.0.
+
+\subsection{Explicit Weight-\texorpdfstring{$\le 2$}{<= 2} Sign Vectors and Closed-Form \texorpdfstring{$\Z[\frac{1}{4}]$}{Z[1/4]} Coefficients}
+\label{sec:signvecs}
+
+Define $\binom{n}{2} + 1$ sign vectors in $\{\pm 1\}^n$ (\code{sym0SignVec} in \pathcode{DualDichotomy/Sym0AndChar2.lean}):
+\[
+w_0 = \mathbf{1},
+\qquad
+w_i = \mathbf{1} - 2 e_i \;\; (1 \le i < n),
+\qquad
+w_{i, j} = \mathbf{1} - 2 e_i - 2 e_j \;\; (1 \le i < j < n),
+\]
+where $\mathbf{1} = \sum_{x=0}^{n-1} e_x$ is the all-ones vector (so coordinate $0$ is always $+1$, while at most two coordinates in $\{1, \dots, n-1\}$ are flipped to $-1$). Over any field $F$ with $\charF F \ne 2$, write $h = 2^{-1}$ (\code{halfF}) and $q = h^2 = 4^{-1}$ (\code{quarterF}), and define the Mode-C combination matrix \code{sym0SignC} by:
+\begin{align}
+H_{(i, j)} &= \frac{1}{4}\bigl(w_0^{\otimes 2} - w_i^{\otimes 2} - w_j^{\otimes 2} + w_{i, j}^{\otimes 2}\bigr) && (1 \le i < j < n), \label{eq:fourterm}\\
+H_{(0, i)} &= \frac{4 - n}{4}\bigl(w_0^{\otimes 2} - w_i^{\otimes 2}\bigr) + \frac{1}{4} \sum_{\substack{1 \le j < n \\ j \ne i}} \bigl(w_j^{\otimes 2} - w_{\{i, j\}}^{\otimes 2}\bigr) && (1 \le i < n), \label{eq:starelim}
+\end{align}
+where $w_{\{i, j\}}$ denotes $w_{\min(i,j), \max(i,j)}$ and $\frac{4 - n}{4} = h - (n - 2) q$ (avoiding any unsigned-integer subtraction underflow at $n = 2$, where $h - 0 \cdot q = \frac{1}{2} = \frac{4 - 2}{4}$).
+
+\begin{lemma}[Four-Term Interior Identity; \code{sym0\_four\_term\_identity}, private]
+\label{lem:fourterm}
+Let $F$ be any field with $\charF F \ne 2$ and $1 \le i < j < n$. Then~\eqref{eq:fourterm} holds identically entrywise for all $(x, y) \in [n]^2$.
+\end{lemma}
+
+\begin{proof}
+Fix $(x, y) \in [n]^2$ and denote $\Sigma(x, y) := w_0(x) w_0(y) - w_i(x) w_i(y) - w_j(x) w_j(y) + w_{i, j}(x) w_{i, j}(y)$. Note that for any $z \in [n]$, $w_i(z) = (-1)^{\delta_{z, i}}$, $w_j(z) = (-1)^{\delta_{z, j}}$, and $w_{i, j}(z) = w_i(z) w_j(z)$ because $i \ne j$. Hence $\Sigma(x, y)$ factors identically as
+\[
+\Sigma(x, y) = \bigl(1 - w_i(x) w_i(y)\bigr)\bigl(1 - w_j(x) w_j(y)\bigr).
+\]
+Now $1 - w_i(x) w_i(y)$ equals $2$ if exactly one of $x, y$ equals $i$, and $0$ otherwise; similarly $1 - w_j(x) w_j(y)$ equals $2$ if exactly one of $x, y$ equals $j$, and $0$ otherwise. Because $i \ne j$, both factors are simultaneously nonzero if and only if $\{x, y\} = \{i, j\}$, in which case $\Sigma(x, y) = 2 \cdot 2 = 4$, and multiplying by $4^{-1}$ yields $H_{(i, j)}(x, y)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:C1} and~\ref{thm:C2}]
+For \textbf{Theorem~\ref{thm:C1}}, let $\charF F \ne 2$ and $n \ge 2$. Interior slices $1 \le i < j < n$ are verified by Lemma~\ref{lem:fourterm}. For a boundary slice $(0, i)$ with $1 \le i < n$, observe first that
+\[
+\frac{1}{2}\bigl(w_0^{\otimes 2} - w_i^{\otimes 2}\bigr) = \sum_{\substack{0 \le y < n \\ y \ne i}} H_{\{i, y\}} = H_{(0, i)} + \sum_{\substack{1 \le j < n \\ j \ne i}} H_{\{i, j\}},
+\]
+since $w_0(x) w_0(y) - w_i(x) w_i(y) = 1 - (-1)^{\delta_{x, i} + \delta_{y, i}}$ equals $2$ precisely when $\{x, y\}$ contains $i$ and one other index $y \ne i$, and $0$ otherwise. Substituting~\eqref{eq:fourterm} for each of the $n - 2$ interior terms $H_{\{i, j\}}$ ($1 \le j < n$, $j \ne i$) gives
+\begin{align*}
+H_{(0, i)}
+&= \frac{1}{2}\bigl(w_0^{\otimes 2} - w_i^{\otimes 2}\bigr) - \frac{1}{4}\sum_{\substack{1 \le j < n \\ j \ne i}} \bigl(w_0^{\otimes 2} - w_i^{\otimes 2} - w_j^{\otimes 2} + w_{\{i, j\}}^{\otimes 2}\bigr) \\
+&= \Bigl(\frac{1}{2} - \frac{n - 2}{4}\Bigr)\bigl(w_0^{\otimes 2} - w_i^{\otimes 2}\bigr) + \frac{1}{4}\sum_{\substack{1 \le j < n \\ j \ne i}} \bigl(w_j^{\otimes 2} - w_{\{i, j\}}^{\otimes 2}\bigr),
+\end{align*}
+which is~\eqref{eq:starelim} (mechanized directly via \code{hsum\_decomp} and \code{hsum\_pair} in \code{sym0\_rank\_ub\_char\_ne\_two}). Thus $R_F(\Tsym) \le \binom{n}{2} + 1$; pairing with Theorem~\ref{thm:A} (\code{sym0\_rank\_lb\_choose2\_plus\_one}) yields $R_F(\Tsym) = \binom{n}{2} + 1$ (\code{sym0\_exact\_rank\_char\_ne\_two}).
+
+For \textbf{Theorem~\ref{thm:C2}}, when $\charF F = 2$, Lemma~\ref{lem:char2eq} gives $\Tsym = \wedge_n$, so Proposition~\ref{prop:imported}(b) immediately yields $R_F(\Tsym) = R_F(\wedge_n) = \binom{n}{2} + n - 1$ (\code{sym0\_exact\_rank\_char\_eq\_two}).
+\end{proof}
+
+\subsection{Exact Integer Cut-Matrix Inverse \texorpdfstring{$C_n S_n = 4 I$}{C\_n S\_n = 4 I} over \texorpdfstring{$\Z$}{Z}}
+\label{sec:cutinverse}
+
+Every sign-vector outer product $w_k^{\otimes 2}$ ($w_k \in \{\pm 1\}^n$) has diagonal equal to $I_n$ and off-diagonal entry $w_k(a) w_k(b) \in \{\pm 1\}$ on each $p = (a, b) \in \Pair(n)$. Writing $w_k^{\otimes 2} = I_n + \sum_{p \in \Pair(n)} (w_k(a) w_k(b)) H_p$ defines a square $(\binom{n}{2} + 1) \times (\binom{n}{2} + 1)$ integer cut matrix $S_n \in \{\pm 1\}^{(\binom{n}{2}+1) \times (\binom{n}{2}+1)}$ in the ordered basis $[I_n, \{H_p\}_{p \in \Pair(n)}]$ (cf.\ Deza--Laurent~\cite{DezaLaurent1997}). Multiplying~\eqref{eq:fourterm}--\eqref{eq:starelim} by $4$ supplies the $\binom{n}{2}$ rows of an integer matrix $C_n$ corresponding to $\{H_p\}$, while subtracting their sum from $4 w_0^{\otimes 2} = 4 I_n + \sum_p 4 H_p$ yields the exact closed-form $I_n$-row of $C_n$:
+\[
+4 I_n = \Bigl(\frac{(n - 3)(n - 4)}{2} + 1\Bigr) w_0^{\otimes 2} + (4 - n) \sum_{i=1}^{n-1} w_i^{\otimes 2} + \sum_{1 \le i < j < n} w_{i, j}^{\otimes 2}.
+\]
+Consequently, $C_n S_n = 4 I_{\binom{n}{2} + 1}$ holds identically over $\Z$ for every $n \ge 2$ (checked directly for $n = 2, \dots, 12$ in \pathcode{repro/checks.py} \code{P06}, Tier~2 desk/Python remark). Two small cases are especially illuminating:
+\begin{itemize}[nosep,leftmargin=2em]
+  \item At $n = 3$, $S_3 = C_3 = H_4$, the $4 \times 4$ Walsh--Hadamard matrix ($H_4^2 = 4 I_4$), recovering the $\Z[\frac{1}{4}]$ rank-$4$ formula for $\operatorname{perm}_3$ of Atkinson--Lloyd~\cite{AtkinsonLloyd1980LAA} (p.~20) and Glynn~\cite{Glynn2010}.
+  \item At $n = 4$, $4 - n = 0$ annihilates the $w_0, w_i$ entries on every boundary row $H_{(0, i)}$ and the $w_i$ entries on the $I_4$ row, so $C_4 \in \{-1, 0, +1\}^{7 \times 7}$ has all entries in $\{-1, 0, +1\}$ (displayed visually in Figure~\ref{fig:mechanisms}(b)).
+\end{itemize}
+Table~\ref{tab:cutinverse} summarizes the exact cut-matrix inverse parameters for $n = 2, \dots, 12$ alongside the exhaustive $\F_2$ rank-$1$-free check counts for $n = 2, \dots, 6$.
+
+\begin{table}[htbp]
+\centering
+\caption{Left: exact integer cut-matrix inverse parameters for $C_n S_n = 4 I_{\binom{n}{2}+1}$ over $\Z$ ($n = 2, \dots, 12$, \pathcode{repro/checks.py} \code{P06}--\code{P09}): matrix dimension $\binom{n}{2} + 1$, reduced denominators of nonzero entries appearing in \code{sym0SignC}, boundary numerator $4 - n$, and $I_n$-row $w_0$ numerator $\frac{1}{2}(n-3)(n-4) + 1$. Right: exhaustive $\F_2$ verification of Proposition~\ref{prop:norank1}(b) ($n = 2, \dots, 6$, \code{P10}).}
+\label{tab:cutinverse}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrr@{\qquad\qquad}rrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{Cut inverse $C_n S_n = 4 I$ ($n = 2, \dots, 12$)} & \multicolumn{4}{@{}l}{Exhaustive $\F_2$ rank-$1$-free check ($n = 2, \dots, 6$)} \\
+\cmidrule(r{2em}){1-5} \cmidrule(){6-9}
+$n$ & Size & Denoms & $4 - n$ & $(C_n)_{I, w_0}$ & $n$ & Nonzero $u \otimes v$ & Zero-diag $u \otimes v$ & In $\Alt_n(\F_2)$ \\
+\midrule
+ 2 &  2 & $\{2\}$    &  $2$ &  2 & 2 &       9 &   2 & 0 \\
+ 3 &  4 & $\{4\}$    &  $1$ &  1 & 3 &      49 &  12 & 0 \\
+ 4 &  7 & $\{4\}$    &  $0$ &  1 & 4 &     225 &  50 & 0 \\
+ 5 & 11 & $\{4\}$    & $-1$ &  2 & 5 &     961 & 180 & 0 \\
+ 6 & 16 & $\{2, 4\}$ & $-2$ &  4 & 6 & 3{,}969 & 602 & 0 \\
+ 7 & 22 & $\{4\}$    & $-3$ &  7 & \multicolumn{4}{@{}l}{} \\
+ 8 & 29 & $\{1, 4\}$ & $-4$ & 11 & \multicolumn{4}{@{}l}{\scriptsize All $(2^n - 1)^2$ nonzero rank-$1$ matrices over $\F_2^n$} \\
+ 9 & 37 & $\{4\}$    & $-5$ & 16 & \multicolumn{4}{@{}l}{\scriptsize enumerated exhaustively; $0$ lie in $\Alt_n(\F_2) = \Sym_n^0(\F_2)$.} \\
+10 & 46 & $\{2, 4\}$ & $-6$ & 22 & \multicolumn{4}{@{}l}{\scriptsize For $n \ge 2$ and every field $F$, universal non-membership} \\
+11 & 56 & $\{4\}$    & $-7$ & 29 & \multicolumn{4}{@{}l}{\scriptsize is proved in Lean (\code{alt\_no\_rank1\_in\_span},} \\
+12 & 67 & $\{1, 4\}$ & $-8$ & 37 & \multicolumn{4}{@{}l}{\scriptsize \code{sym0\_no\_rank1\_in\_span}).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The \texorpdfstring{$2 \times 4$}{2 x 4} Dual Dichotomy, Geometric Mechanism, and Open Problems}
+\label{sec:thmD}
+
+\subsection{Exact Linear Separation Identities (Proof of Theorem~D)}
+\label{sec:thmDproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Combine Proposition~\ref{prop:imported}(b) with Theorems~\ref{thm:A}--\ref{thm:C2} (via \code{wedge\_all\_char\_complete}, \code{sym0\_all\_char\_complete}, and \code{dual\_characteristic\_dichotomy\_all\_n}). It remains to verify the two arithmetic gap identities for all $n \ge 2$:
+\begin{enumerate}[label=(\roman*),nosep,leftmargin=2.2em]
+  \item \textbf{Characteristic-$2$ border-rank drop of $\wedge_n$ (\code{wedge\_char\_border\_gap\_nat}):} Since $2\binom{n}{2} = n(n - 1) = n^2 - n$, we have $n^2 + 1 = 2\binom{n}{2} + (n + 1)$, so
+  \[
+  \ceil{n^2 / 2} = \floor{(n^2 + 1) / 2} = \binom{n}{2} + \floor{(n + 1) / 2} = \binom{n}{2} + \ceil{n / 2}.
+  \]
+  Subtracting $\binom{n}{2} + 1$ gives $\brank_{F_{\mathrm{odd}}}(\wedge_n) - \brank_{F_{\mathrm{two}}}(\wedge_n) = \ceil{n / 2} - 1 = \floor{(n + 1) / 2} - 1$, which is $0$ at $n = 2$ and strictly positive for every $n \ge 3$.
+  \item \textbf{Characteristic-$2$ rank jump of $\Tsym$ and characteristic-$2$ separation (\code{char2\_rank\_gap\_nat}):} Directly,
+  \[
+  \Bigl(\binom{n}{2} + n - 1\Bigr) - \Bigl(\binom{n}{2} + 1\Bigr) = n - 2,
+  \]
+  which is $0$ at $n = 2$ and strictly positive for every $n \ge 3$. Comparing against the characteristic-$\ne 2$ gap $\floor{n / 2} - 1$ of~\cite{Crick2026ExteriorBorderRank} gives $(n - 2) - (\floor{n / 2} - 1) = \ceil{n / 2} - 1 > 0$ for every $n \ge 3$.
+\end{enumerate}
+Instantiating over the concrete pure-\code{Init} field implementations \code{QRat} ($\charF = 0$), \code{GF3} ($\charF = 3$), and \code{GF2} ($\charF = 2$) yields \code{concrete\_dichotomy\_QRat\_GF3\_GF2} at $n = 3, 4, 6$.
+\end{proof}
+
+\subsection{Why Characteristic \texorpdfstring{$2$}{2} Inverts the Two Tensors}
+\label{sec:geometry}
+
+The $2 \times 4$ table in Figure~\ref{fig:dichotomy}(a) exposes a crisp structural symmetry between $\Alt_n(F)$ and $\Sym_n^0(F)$ across the $2 = 0$ boundary:
+\begin{itemize}[nosep,leftmargin=2em]
+  \item \textbf{Outside characteristic~$2$ ($\charF F \ne 2$):} $\Alt_n(F)$ and $\Sym_n^0(F)$ are orthogonal complements inside the space of zero-diagonal matrices. $\Sym_n^0(F)$ admits exact symmetric rank-$1$ interpolation via $w_k^{\otimes 2}$ with denominators in $\Z[\frac{1}{4}]$ (Theorem~\ref{thm:C1}), collapsing its ordinary rank all the way down to the universal rank-$1$-free border-rank floor $\binom{n}{2} + 1$ (zero rank--border-rank gap). Meanwhile, $\Alt_n(F)$ is skew-symmetric: its Mode-A Koszul flattening $K_n$ is invertible ($C_n^{\mathrm{Kos}} K_n = 2 I_N$,~\cite{Crick2026ExteriorBorderRank} Thm.~2a), holding $\brank_F(\wedge_n)$ up at $\ceil{n^2 / 2}$ (above $\binom{n}{2} + 1$ by $\ceil{n/2} - 1$), while the Steinitz--congruence bound holds $R_F(\wedge_n)$ at $\binom{n}{2} + n - 1$.
+  \item \textbf{At characteristic~$2$ ($\charF F = 2$):} The two spaces merge ($\Alt_n(F) = \Sym_n^0(F)$), and both mechanisms tied to $2^{-1}$ invert simultaneously. On the border-rank side, $2 = 0$ creates the $\binom{n}{3}$-dimensional kernel of $K_n$ (\cite{Crick2026ExteriorBorderRank} Thm.~2b) and permits $\wedge_n$ to inherit the denominator-free $\Z[t]$ degree-$2$ symmetric degeneration of $\Tsym$ (Theorem~\ref{thm:B}), dropping $\brank_F(\wedge_n)$ down to the universal rank-$1$-free floor $\binom{n}{2} + 1$. On the ordinary-rank side, $2 = 0$ destroys the $\Z[\frac{1}{4}]$ cut-matrix inverse ($C_n S_n \equiv 0 \pmod 2$), forcing $\Tsym$ to inherit the Steinitz--congruence ordinary-rank floor $\binom{n}{2} + n - 1$ of $\wedge_n$ (Theorem~\ref{thm:C2}).
+\end{itemize}
+Notably, in characteristic~$2$ the single tensor $\wedge_n = \Tsym$ exhibits an exact linear rank--border-rank separation $R_F - \brank_F = n - 2$ witnessed by a constant-degree $D = 2$ degeneration over $\F_2[t]$, whereas over $\charF F \ne 2$ our half-split degeneration of $\wedge_n$ in~\cite{Crick2026ExteriorBorderRank} has linear degree $2\floor{n/2}$ (reducible to $2\floor{n/2} - 1$) and smaller gap $\floor{n/2} - 1$.
+
+\subsection{Open Problems and Higher-Order Generalizations}
+\label{sec:open}
+
+Closing Open Problem~1 of~\cite{Crick2026ExteriorBorderRank} opens three natural directions for subsequent work:
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em,itemsep=4pt]
+  \item \textbf{Higher-degree square-free tensors $M_{n, k}$ ($k \ge 3$) in characteristic~$2$.}
+  For $\charF F \ne 2$, Liu~\cite{Liu2026PermanentRank} (Thm.~1.2) determined $R_F(M_{n, k}) = b(n, k) = \sum_{j=0}^{\floor{k/2}} \binom{n}{k-2j}$ via character interpolation on $\{\pm 1\}^n$. At $k = 2$, our Theorem~\ref{thm:B} truncates $\{0, t\}^{n-1}$ to Hamming weight $\le 2$ (size $b(n, 2) = \binom{n}{2} + 1$, degree $D = 2$), showing $\brank_F(M_{n, 2}) = b(n, 2)$ in \emph{every} characteristic including $\charF F = 2$. Determining whether a Hamming-weight-$\le k$ truncation of $\{0, t\}^{n-1}$ (or refined grid) yields $\brank_F(M_{n, k})$ and $\brank_F(\wedge_n^k)$ in characteristic~$2$ for $k \ge 3$—and comparing against monomial border Waring rank~\cite{Han2026Monomial,Liu2026MonomialPowers}—remains open.
+  \item \textbf{Higher-order exterior products $V \times \Lambda^r V \to \Lambda^{r+1} V$ ($r \ge 2$).}
+  Over $\C$, Gondi~\cite{Gondi2025} (Remark~6.1.2, Eq.~(6.1.3)) proves $\brank_{\C}(T_{(1^r),(1^{r+1})}) \ge \binom{n}{r+1}\frac{n}{n-r}$ for $r < n - 1$. Determining exact border ranks across both $\charF F \ne 2$ and $\charF F = 2$ for $r \ge 2$ remains open.
+  \item \textbf{Cactus, smoothable, and symmetric rank over finite fields.}
+  Comparing formal-power-series algebraic border rank~\eqref{eq:borderdef} against geometric secant-variety membership, cactus rank, smoothable rank~\cite{BuczynskiJelisiejew2017,BuczynskaBuczynski2021}, and weighted symmetric rank in characteristic~$2$~\cite{Pullagurla2026Char2Det3} for $\wedge_n$ and $\Tsym$ ($n \ge 4$) remains open.
+\end{enumerate}
+
+\section{Pure-\texorpdfstring{\code{Init}}{Init} Lean~4.37.0 Formalization and Independent Verification}
+\label{sec:verification}
+
+\subsection{Explicit Three-Tier Mechanization Boundary}
+\label{sec:tiers}
+
+Every mathematical and computational claim in this paper sits in one of three transparent tiers:
+\begin{description}[leftmargin=1.4em,itemsep=4pt,style=nextline]
+  \item[Tier 1 — Machine-Checked Pure-\code{Init} Lean~4.37.0 (\pathcode{repro/lean/}).]
+  Mechanizes \textbf{100\% of Theorems~\ref{thm:A}, \ref{thm:B}, \ref{thm:C1}, \ref{thm:C2}, and~\ref{thm:D}} for all $n \ge 2$ ($m \ge 1$ in Theorem~\ref{thm:A}) and every field $F$ satisfying the stated characteristic hypothesis, with concrete non-vacuity field instances \code{QRat}, \code{GF3}, and \code{GF2}. Zero external dependencies (\code{packages = []} in \pathcode{lake-manifest.json}, no Mathlib), zero \code{sorry}, zero custom \code{axiom}, zero \code{native\_decide}, zero \code{decide} in proofs, and zero \code{unsafe} code. Two subtle mechanization boundaries are disclosed explicitly:
+  \begin{enumerate}[label=(\alph*),nosep,leftmargin=2em]
+    \item \emph{Witness properties vs.\ existential predicates:} \code{HasBorderRank} and \code{HasTensorRank} existentially quantify $(D, A, B, C)$ and $(A, B, C)$, so constant degree $D = 2$, Mode-(A,B) symmetry $A = B$, $\Z[t]$ integrality, and $\Z[\frac{1}{4}]$ denominators are verified properties of the explicit witness terms (\code{sym0CurveA}/\code{sym0CurveC} at \pathcode{Sym0AndChar2.lean:87, 103, 270}; \code{sym0SignVec}/\code{sym0SignC} at \pathcode{Sym0AndChar2.lean:428, 474, 601}) together with exact finite-case checks in \pathcode{checks.py} ($n = 2, \dots, 12$), rather than extra quantifier fields on \code{HasBorderRank}/\code{HasTensorRank}.
+    \item \emph{Joint 8-cell UB+LB coverage:} \code{wedge\_all\_char\_complete} and \code{sym0\_all\_char\_complete} prove full UB + LB for all eight cells of the $2 \times 4$ dichotomy; \code{dual\_characteristic\_dichotomy\_all\_n} packages UB + LB for the characteristic-varying legs and UB-only for the characteristic-invariant legs (whose matching LBs reside in \code{wedge\_all\_char\_complete} and \code{sym0\_all\_char\_complete}), and \code{concrete\_dichotomy\_QRat\_GF3\_GF2} packages UB-only for \code{sym0Tensor} over \code{QRat}/\code{GF3} (whose matching LBs follow immediately from \code{sym0\_exact\_rank\_char\_ne\_two}).
+  \end{enumerate}
+  \item[Tier 2 — Zero-Float Exact Python Suite (\pathcode{repro/checks.py}).]
+  Uses strictly arbitrary-precision integers, \code{Fraction} rationals, and prime residues (enforced by static AST inspection in \pathcode{repro/verify\_all.py}: zero floats and zero true division \code{/}). Independently checks $10/10$ positive families (\code{P01}--\code{P10}: $\Z[t]$ $D = 2$ degeneration over $\Z, \F_2, \F_3, \F_5$ with exact degree-$3$ pair tails for $n = 2, \dots, 12$; exact gap identities; closed-form $\Z[\frac{1}{4}]$ sign-vector decomposition and integer matrix inverse $C_n S_n = 4 I$ over $\Z, \Q, \F_3, \F_5$ for $n = 2, \dots, 12$; exhaustive enumeration of all $(2^n - 1)^2$ nonzero rank-$1$ matrices over $\F_2^n$ for $n = 2, \dots, 6$) and refuses $10/10$ mutated inputs (\code{N01}--\code{N10}), producing deterministic JSON output SHA-256 \code{b5862965c34a76b2\dots}.
+  \item[Tier 3 — Explicit Desk-Only Remarks (Not Mechanized in Lean).]
+  Equivalence of $F[[t]]$ algebraic border rank with $\C$ Zariski-closure border rank (Remark~\ref{rem:algvsgeom}); comparison of Theorem~\ref{thm:A} against the characteristic-$2$ Koszul bound $\ceil{n(n+1)/3}$ (Remark~\ref{rem:koszulgain}); the closed-form $I_n$-row of the integer matrix $C_n$ satisfying $C_n S_n = 4 I$ over $\Z$ (Section~\ref{sec:cutinverse}, verified for $n = 2, \dots, 12$ in Tier~2); and the open problems for $k \ge 3$ (Section~\ref{sec:open}).
+\end{description}
+
+\subsection{Anti-Inflation Lean Module Inventory and Axiom Audit}
+\label{sec:leanarch}
+
+To keep \pathcode{repro/lean/} strictly standalone with zero external dependencies (\code{packages = []}), the Lean~4.37.0 package (\code{leanprover/lean4:v4.37.0}, commit \code{8ace68f13a4e\dots}) bundles the $6$ published \code{WedgeRank} modules verbatim from companion \doi{10.5281/zenodo.25728690} alongside $3$ genuinely new \code{DualDichotomy} modules, plus \code{Audit.lean} ($10$ \pathcode{.lean} files, $7{,}486$ Lean LOC; $13$ files, $7{,}504$ lines, $407{,}737$ bytes total including \code{lean-toolchain}, \code{lakefile.toml}, and \code{lake-manifest.json}). Table~\ref{tab:lean} decomposes the $204/204$ audited public theorems strictly into \textbf{$169$ imported public theorems ($32$ private lemmas)} and \textbf{$35$ genuinely new public theorems ($36$ new private lemmas)}.
+
+\begin{table}[htbp]
+\centering
+\caption{Anti-inflation file-by-file inventory of \pathcode{repro/lean/} ($9$ proof modules + \pathcode{Audit.lean} = $10$ \pathcode{.lean} files; $13$ files, $407{,}737$~B total, \code{packages = []}). All $204/204$ public theorems ($169$ imported verbatim from \doi{10.5281/zenodo.25728690} + $35$ genuinely new) are audited via \code{\#print axioms} in \pathcode{Audit.lean}.}
+\label{tab:lean}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{4.30cm}R{0.80cm}R{0.80cm}R{1.05cm}Y@{}}
+\toprule
+File & Lines & Public & Private & Role \& Core Mechanized Declarations \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Imported verbatim from companion \code{WedgeRank} (\doi{10.5281/zenodo.25728690}, v1.0.0; $6$ modules, $169$ public / $32$ private)}} \\
+{\scriptsize\code{WedgeRank/Field.lean}} & 905 & 100 & 1 & \code{Field}, \code{CharEqTwo}, \code{CharNeTwo}, \code{finSum}, \code{Pair}, \code{choose2}, \code{GF2}, \code{QRat} \\
+{\scriptsize\code{WedgeRank/LinAlg.lean}} & 709 & 11 & 2 & \code{steinitz\_card\_le}, \code{conjMat}, \code{IsAlt}, \code{isAlt\_conjMat} \\
+{\scriptsize\code{WedgeRank/ExactRank.lean}} & 800 & 9 & 6 & \code{altBasis}, \code{wedgeTensor}, \code{HasTensorRank}, \code{wedge\_exact\_rank\_all\_fields} \\
+{\scriptsize\code{WedgeRank/KoszulBorderLB.lean}} & 1{,}419 & 33 & 2 & \code{FPS}, \code{fps\_exists\_nonzero\_kernel}, \code{HasBorderRank}, \code{koszul\_border\_lb\_all\_n} \\
+{\scriptsize\code{WedgeRank/ExactBorderUB.lean}} & 1{,}530 & 12 & 21 & \code{hasBorderRank\_of\_weighted}, \code{wedge\_exact\_border\_rank\_all\_n} \\
+{\scriptsize\code{WedgeRank.lean}} & 206 & 4 & 0 & \code{GF3}, \code{koszul\_wedge\_char2\_kernel\_iff}, \code{wedge\_complete\_rank\_and\_border\_rank} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Genuinely new in \code{DualDichotomy} ($3$ modules, $35$ new public theorems / $36$ new private lemmas)}} \\
+{\scriptsize\code{DualDichotomy/NoRank1LB.lean}} & 567 & \textbf{18} & 0 & \code{fpsShiftUp}, \code{fps\_factor\_valuation}, \code{HasBorderRankM}, \code{matrix\_space\_concise\_border\_lb}, \code{matrix\_space\_no\_rank1\_border\_lb} (Thm.~\ref{thm:A}), \code{sym0Basis}, \code{sym0Tensor}, \code{alt/sym0\_no\_rank1\_in\_span}, \code{wedge/sym0\_border\_lb\_choose2\_plus\_one} \\
+{\scriptsize\code{DualDichotomy/Sym0AndChar2.lean}} & 987 & \textbf{11} & \textbf{36} & \code{choose2\_plus\_one\_split}, \code{sym0CurveA/C}, \code{sym0\_border\_ub\_all\_n}, \code{sym0\_exact\_border\_rank\_all\_fields} \& \code{wedge\_char2\_exact\_border\_rank\_all\_n} (Thm.~\ref{thm:B}), \code{sym0SignVec/C}, \code{sym0\_exact\_rank\_char\_ne\_two} (Thm.~\ref{thm:C1}), \code{sym0\_exact\_rank\_char\_eq\_two} (Thm.~\ref{thm:C2}) \\
+{\scriptsize\code{DualDichotomy.lean}} & 153 & \textbf{6} & 0 & \code{wedge\_char\_border\_gap\_nat}, \code{char2\_rank\_gap\_nat}, \code{wedge\_all\_char\_complete}, \code{sym0\_all\_char\_complete}, \code{dual\_characteristic\_dichotomy\_all\_n} (Thm.~\ref{thm:D}), \code{concrete\_dichotomy\_QRat\_GF3\_GF2} \\
+\midrule
+{\scriptsize\code{Audit.lean}} & 210 & — & — & $204$ \code{\#print axioms} statements ($169$ imported + $35$ new = $100\%$ coverage) \\
+\midrule
+\textbf{Grand Total} ($10$ \pathcode{.lean} files) & \textbf{7{,}486} & \textbf{204} & \textbf{68} & \textbf{169 imported + 35 new} public; \textbf{32 + 36} private; $13$ files, $407{,}737$~B \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Across all $204/204$ public theorems audited in \pathcode{Audit.lean}, the exact Lean~4 kernel axiom distribution is: $63$ theorems depend on no axioms at all, $29$ depend only on \code{propext}, $2$ on \code{Quot.sound}, $4$ on $\{\code{Quot.sound}, \code{propext}\}$, $4$ on $\{\code{Classical.choice}, \code{propext}\}$, and $102$ on $\{\code{Classical.choice}, \code{Quot.sound}, \code{propext}\}$. Zero theorems depend on \code{sorryAx}, custom axioms, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}.
+
+\subsection{Verification Runs, \texorpdfstring{\code{x86\_64}}{x86\_64}-Only Second Kernel (\texorpdfstring{\code{nanoda}}{nanoda}), and Adversarial Controls}
+\label{sec:runs}
+
+Verification receipts live in \pathcode{repro/} (\code{lean\_verification\_receipt.json} and \code{source\_edits.json}):
+\begin{enumerate}[label=(\arabic*),nosep,leftmargin=2em]
+  \item \textbf{Settled Dual-ISA Reference Runs (Pre-Edit Archive \code{52bc5ecb\dots}).}
+  Prior to comment-only hygiene edits, the full Lean package passed \code{lake --wfail build WedgeRank DualDichotomy Audit}, \code{lake env leanchecker -v DualDichotomy}, and cold-start \code{lake env leanchecker -v --fresh Audit} on both \code{x86\_64} (AMD EPYC~7B12: build $21.7$~s, \code{--fresh} $104.3$~s, total $142.5$~s) and \code{aarch64} (Arm Cortex-A720/X4: build $34.4$~s, \code{--fresh} $70.2$~s, total $131.0$~s), producing byte-identical \code{init\_olean\_sha256} (\code{1110212a\dots}) and cross-architecture digest \code{b3ff2277cc646938\dots} across all $204/204$ audited theorems, $10/10$ accepted Lean twins, $12/12$ refused Lean mutants, and $10 + 10$ Python checks.
+  \item \textbf{Comment-Only Sync, \code{x86\_64}-Only \code{lean4export 3.1.0}, and \code{x86\_64}-Only Second Kernel (\code{nanoda}).}
+  Relative to the reference archive, exactly $44$ comment lines across $7$ \pathcode{.lean} files ($37$ lines syncing \pathcode{WedgeRank/*} byte-for-byte to published~\cite{Crick2026ExteriorBorderRank} plus $7$ comment-hygiene lines in \pathcode{DualDichotomy/*} and \pathcode{Audit.lean}) and $1$ package-name field in \pathcode{lake-manifest.json} (\code{"wedgerank"} $\to$ \code{"dualdichotomy"}, keeping \code{"packages": []}) were updated, with zero edits to any Lean definition, theorem statement, proof, or option. \code{repro/verify\_all.py} verifies comment-only code invariance on every edited Lean file via \code{repro/source\_edits.json}. On \code{x86\_64} only, \code{lean4export 3.1.0} (\code{lake env leanexport Audit}) confirmed byte-identical compiled declarations (including \code{Init}) before and after the edits—$391{,}438{,}190$ bytes, $7{,}314{,}731$ lines, SHA-256 \code{fb2c18f95514e038\dots}—and on \code{x86\_64} only, the independent Rust type checker \code{nanoda} verified all $63{,}634$ declarations with $0$ type errors under $\{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}$.
+  \item \textbf{Settled Dual-ISA Exact-Public-Folder Replays (\code{x86\_64} and \code{aarch64}).}
+  On \code{x86\_64} (Intel Xeon E5-1650~v4, at \code{nice -n 19} on a shared host), \code{python3 -I -B verify.py --with-lean} passed on the exact public \code{repro/lean/} tree (\code{sources\_sha256\_of\_sums} \code{8220dd15\dots}, build $83.0$~s, \code{--fresh Audit} $365.8$~s, digest \code{6642d1613e2a46e7\dots}), confirming $204/204$ axioms, both \code{leanchecker} tamper probes, $10/10$ accepted twins, and $12/12$ refused mutants. Independent read-only (\code{0555}/\code{0444}) replays of the exact release \pathcode{repro/} archive then settled on both \code{x86\_64} (AMD EPYC~7B12: build $35.2$~s, \code{--fresh Audit} $233.9$~s, $359.0$~s inner / $359.2$~s outer wall) and \code{aarch64} (Arm Cortex-A78/A55: build $40.9$~s, \code{--fresh Audit} $106.0$~s, $196.8$~s inner / $197.0$~s outer wall), both yielding the bit-identical cross-architecture digest \code{6642d1613e2a46e7\dots} recorded in \code{repro/}\allowbreak\code{lean\_verification\_receipt.json} (\code{replay\_of\_these\_files}: \code{status = complete}, \code{missing = []}; only the receipt, \pathcode{repro/README.md}, and \pathcode{repro/SHA256SUMS} were refreshed afterward to record both completed runs; Table~\ref{tab:runs} and Figure~\ref{fig:verification}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Verification runs recorded in \pathcode{repro/lean\_verification\_receipt.json}. All \code{lean4export 3.1.0} and \code{nanoda} checks ran on \code{x86\_64} only; the local \code{x86\_64} exact-public-folder run executed at \code{nice -n 19} on a shared host, so its wall time is not directly comparable with the reference runs.}
+\label{tab:runs}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{2.75cm}P{1.15cm}P{2.75cm}R{0.85cm}R{0.90cm}R{1.05cm}Y@{}}
+\toprule
+Run & ISA & Processor & Thms & \code{build} & \code{--fresh} & Outcome \& Digest \\
+\midrule
+Pre-edit reference & \code{x86\_64} & AMD EPYC 7B12 & 204 & 21.7~s & 104.3~s & PASS ($142.5$~s total), \code{b3ff2277\dots} (archive \code{52bc5ecb\dots}) \\
+Pre-edit reference & \code{aarch64} & Arm Cortex-A720/X4 & 204 & 34.4~s & 70.2~s & PASS ($131.0$~s total), \code{b3ff2277\dots} (archive \code{52bc5ecb\dots}) \\
+Exact public folder (local) & \code{x86\_64} & Intel Xeon E5-1650~v4 & 204 & 83.0~s & 365.8~s & PASS (\code{nice -n 19}), \code{6642d161\dots} (\pathcode{lean/} \code{8220dd15\dots}) \\
+Second kernel (\code{nanoda} + \code{lean4export 3.1.0}) & \code{x86\_64} (only) & Intel Xeon E5-1650~v4 & 63{,}634 decls & — & — & $0$ type errors (\code{x86\_64}-only); byte-identical export \code{fb2c18f9\dots} ($391{,}438{,}190$~B, $7{,}314{,}731$ lines) \\
+Independent exact-public replay (\code{x86\_64}) & \code{x86\_64} & AMD EPYC 7B12 & 204 & 35.2~s & 233.9~s & PASS ($359.0$~s inner / $359.2$~s outer), \code{6642d161\dots} (exact \code{v1.0.0} \pathcode{repro/} archive) \\
+Independent exact-public replay (\code{aarch64}) & \code{aarch64} & Arm Cortex-A78/A55 & 204 & 40.9~s & 106.0~s & PASS ($196.8$~s inner / $197.0$~s outer), \code{6642d161\dots} (exact \code{v1.0.0} \pathcode{repro/} archive) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}\definecolor{okYellow}{HTML}{F0E442}\definecolor{okBlue}{HTML}{0072B2}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.2}{8.8}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.6}{8.0}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.0}{7.2}\selectfont}, pl/.style={inner sep=0pt, anchor=base west, font=\sffamily\fontsize{7.6}{9.2}\selectfont}, arr/.style={-{Stealth[length=3.8pt,width=2.6pt]}}, chip/.style={inner sep=0pt, minimum height=0.30cm, rounded corners=1.2pt, text=white, font=\sffamily\bfseries\fontsize{5.4}{6.5}\selectfont}]
+\node[pl] at (0,0.28) {\textbf{(a)}~Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{packages: []})};
+\draw[okBlue!75!black, densely dashed, line width=0.6pt, rounded corners=2pt, fill=okSky!8] (0,-0.06) rectangle (3.80,-3.96);
+\node[ti, anchor=north west, text=okBlue!90!black] at (0.12,-0.14) {\textbf{Imported verbatim (\texttt{WedgeRank})}};
+\node[ti, anchor=north west, text=black!65] at (0.12,-0.40) {6 modules $\cdot$ \textbf{169 pub} / 32 priv};
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-0.74) rectangle (3.66,-1.13);
+\node[ti, anchor=west] at (0.24,-0.935) {\texttt{Field}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-0.935) {\textbf{100}};
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-1.25) rectangle (3.66,-1.64);
+\node[ti, anchor=west] at (0.24,-1.445) {\texttt{LinAlg}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-1.445) {\textbf{11}};
+\draw[arr, black!45, line width=0.4pt] (1.90,-1.13) -- (1.90,-1.25);
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-1.76) rectangle (3.66,-2.15);
+\node[ti, anchor=west] at (0.24,-1.955) {\texttt{ExactRank}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-1.955) {\textbf{9}};
+\draw[arr, black!45, line width=0.4pt] (1.90,-1.64) -- (1.90,-1.76);
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-2.27) rectangle (3.66,-2.66);
+\node[ti, anchor=west] at (0.24,-2.465) {\texttt{KoszulBorderLB}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-2.465) {\textbf{33}};
+\draw[arr, black!45, line width=0.4pt] (1.90,-2.15) -- (1.90,-2.27);
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-2.78) rectangle (3.66,-3.17);
+\node[ti, anchor=west] at (0.24,-2.975) {\texttt{ExactBorderUB}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-2.975) {\textbf{12}};
+\draw[arr, black!45, line width=0.4pt] (1.90,-2.66) -- (1.90,-2.78);
+\draw[okBlue!65, line width=0.45pt, rounded corners=1.2pt, fill=white] (0.14,-3.29) rectangle (3.66,-3.68);
+\node[ti, anchor=west] at (0.24,-3.485) {\texttt{WedgeRank}};
+\node[ti, anchor=east, text=okBlue!90!black] at (3.56,-3.485) {\textbf{4}};
+\draw[arr, black!45, line width=0.4pt] (1.90,-3.17) -- (1.90,-3.29);
+\draw[okGreen!80!black, line width=0.75pt, rounded corners=2pt, fill=okGreen!10] (4.35,-0.06) rectangle (8.30,-3.96);
+\node[ti, anchor=north west, text=okGreen!82!black] at (4.47,-0.14) {\textbf{New in \texttt{DualDichotomy}}};
+\node[ti, anchor=north west, text=black!70] at (4.47,-0.40) {3 modules $\cdot$ \textbf{35 pub} / 36 priv};
+\draw[okGreen!80!black, line width=0.6pt, rounded corners=1.5pt, fill=white] (4.50,-0.82) rectangle (8.15,-1.60);
+\node[ti, anchor=west] at (4.60,-1.04) {\textbf{\texttt{NoRank1LB}}};
+\node[ti, anchor=east, text=okGreen!82!black] at (8.05,-1.04) {\textbf{18 pub / 0 priv}};
+\node[ti, anchor=west, text=black!65] at (4.60,-1.36) {Thm.~A: pure-$F[[t]]$ DVR LB};
+\draw[okGreen!80!black, line width=0.6pt, rounded corners=1.5pt, fill=white] (4.50,-1.86) rectangle (8.15,-2.64);
+\node[ti, anchor=west] at (4.60,-2.08) {\textbf{\texttt{Sym0AndChar2}}};
+\node[ti, anchor=east, text=okGreen!82!black] at (8.05,-2.08) {\textbf{11 pub / 36 priv}};
+\node[ti, anchor=west, text=black!65] at (4.60,-2.40) {Thms.~B, C1, C2: $D=2$ \& $\mathbb{Z}[\tfrac{1}{4}]$};
+\draw[arr, okGreen!80!black, line width=0.55pt] (6.32,-1.60) -- (6.32,-1.86);
+\draw[okGreen!80!black, line width=0.6pt, rounded corners=1.5pt, fill=white] (4.50,-2.90) rectangle (8.15,-3.68);
+\node[ti, anchor=west] at (4.60,-3.12) {\textbf{\texttt{DualDichotomy}}};
+\node[ti, anchor=east, text=okGreen!82!black] at (8.05,-3.12) {\textbf{6 pub / 0 priv}};
+\node[ti, anchor=west, text=black!65] at (4.60,-3.44) {Thm.~D: $2\times 4$ master \& witnesses};
+\draw[arr, okGreen!80!black, line width=0.55pt] (6.32,-2.64) -- (6.32,-2.90);
+\draw[arr, okBlue!75!black, line width=0.5pt] (3.66,-2.46) -- (4.06,-2.46) -- (4.06,-1.21) -- (4.50,-1.21);
+\draw[arr, okBlue!75!black, line width=0.5pt] (3.66,-2.97) -- (4.16,-2.97) -- (4.16,-2.25) -- (4.50,-2.25);
+\draw[arr, okBlue!75!black, line width=0.5pt] (3.66,-3.48) -- (4.50,-3.48);
+\draw[black!70, line width=0.6pt, rounded corners=1.5pt, fill=black!5] (0,-4.16) rectangle (8.30,-4.86);
+\node[ti, anchor=north west, align=left] at (0.16,-4.24) {\textbf{\texttt{Audit.lean}}: \texttt{\#print axioms} on all \textbf{204/204} public theorems (169 + 35)\\[2pt] Standard kernel axioms only: $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$};
+\draw[arr, black!70, line width=0.55pt] (6.32,-3.68) -- (6.32,-4.16);
+\node[pl] at (8.85,0.28) {\textbf{(b)}~Dual-ISA reference runs \& second kernel};
+\node[ti, anchor=east, align=right] at (10.78,-0.52) {\textbf{x86\_64}\\ AMD EPYC 7B12\\ total 142.5\,s};
+\fill[okSky] (10.90,-0.24) rectangle (11.68,-0.48);
+\node[ti, anchor=west] at (11.76,-0.36) {21.7\,s};
+\fill[okBlue] (10.90,-0.58) rectangle (14.65,-0.82);
+\node[ti, anchor=west] at (14.73,-0.70) {104.3\,s};
+\node[ti, anchor=east, align=right] at (10.78,-1.68) {\textbf{aarch64}\\ Arm Cortex-A720/X4\\ total 131.0\,s};
+\fill[okSky] (10.90,-1.40) rectangle (12.14,-1.64);
+\node[ti, anchor=west] at (12.22,-1.52) {34.4\,s};
+\fill[okBlue] (10.90,-1.74) rectangle (13.43,-1.98);
+\node[ti, anchor=west] at (13.51,-1.86) {70.2\,s};
+\node[ti, anchor=west] at (10.90,-2.34) {\textcolor{okSky}{\rule[-0.05ex]{0.18cm}{0.16cm}}~\texttt{lake --wfail build}\;\;\textcolor{okBlue}{\rule[-0.05ex]{0.18cm}{0.16cm}}~\texttt{leanchecker --fresh}};
+\draw[black!45, line width=0.5pt, rounded corners=2pt, fill=black!3] (8.85,-2.64) rectangle (15.60,-4.86);
+\node[ti, anchor=north west, align=left] at (9.00,-2.76) {\textbf{Cross-ISA digest match:} \texttt{b3ff2277cc646938...}\\[4.5pt]\textbf{Comment \& manifest edits:} 44 comment lines (37 synced\\ from companion + 7 scrubbed) + 1 \texttt{lake-manifest.json} name fix.\\[4.5pt]\textbf{\texttt{lean4export} (\texttt{x86\_64} only):} byte-identical before \& after\\ edits (\texttt{fb2c18f95514e038...}, 7,314,731 lines).\\[4.5pt]\textbf{Second kernel \texttt{nanoda} (\texttt{x86\_64} only):} \textbf{63,634} decls, \textbf{0} errors.};
+\node[pl] at (0,-5.26) {\textbf{(c)}~Verification control matrix: $10/10$ paired Lean twins accepted, $22/22$ genuine fail-closed negative controls refused};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (0.28,-5.76) {T01};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (0.92,-5.76) {T02};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (1.56,-5.76) {T03};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (2.20,-5.76) {T04};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (2.84,-5.76) {T05};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (3.48,-5.76) {T06};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (4.12,-5.76) {T07};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (4.76,-5.76) {T08};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (5.40,-5.76) {T09};
+\node[chip, minimum width=0.56cm, fill=okGreen!82!black] at (6.04,-5.76) {T10};
+\node[ti, anchor=west] at (6.65,-5.76) {\textbf{10/10 accepted Lean twins} (\texttt{rc = 0}): exact true bounds \& characteristics};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (0.28,-6.40) {M01};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (0.92,-6.40) {M02};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (1.56,-6.40) {M03};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (2.20,-6.40) {M04};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (2.84,-6.40) {M05};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (3.48,-6.40) {M06};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (4.12,-6.40) {M07};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (4.76,-6.40) {M08};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (5.40,-6.40) {M09};
+\node[chip, minimum width=0.56cm, fill=okBlue] at (6.04,-6.40) {M10};
+\node[ti, anchor=west] at (6.65,-6.40) {\textbf{10/10 paired false Lean mutants refused} (\texttt{rc != 0}): tightened bounds, wrong char, $n=2$};
+\node[chip, minimum width=0.56cm, fill=okPurple!72!black] at (0.28,-7.04) {M11};
+\node[chip, minimum width=0.56cm, fill=okPurple!72!black] at (0.92,-7.04) {M12};
+\node[chip, minimum width=1.04cm, fill=okPurple!72!black] at (1.80,-7.04) {Planted};
+\node[chip, minimum width=1.04cm, fill=okPurple!72!black] at (2.92,-7.04) {Damaged};
+\node[ti, anchor=west] at (6.65,-7.04) {\textbf{2/2 source proof mutants} (\texttt{NoRank1LB}, \texttt{Sym0AndChar2}) + \textbf{2/2 \texttt{leanchecker} probes} refused};
+\node[chip, minimum width=0.56cm, fill=okRed] at (0.28,-7.68) {N01};
+\node[chip, minimum width=0.56cm, fill=okRed] at (0.92,-7.68) {N02};
+\node[chip, minimum width=0.56cm, fill=okRed] at (1.56,-7.68) {N03};
+\node[chip, minimum width=0.56cm, fill=okRed] at (2.20,-7.68) {N04};
+\node[chip, minimum width=0.56cm, fill=okRed] at (2.84,-7.68) {N05};
+\node[chip, minimum width=0.56cm, fill=okRed] at (3.48,-7.68) {N06};
+\node[chip, minimum width=0.56cm, fill=okRed] at (4.12,-7.68) {N07};
+\node[chip, minimum width=0.56cm, fill=okRed] at (4.76,-7.68) {N08};
+\node[chip, minimum width=0.56cm, fill=okRed] at (5.40,-7.68) {N09};
+\node[chip, minimum width=0.56cm, fill=okRed] at (6.04,-7.68) {N10};
+\node[ti, anchor=west] at (6.65,-7.68) {\textbf{10/10 mutated Python inputs refused} (+ 10/10 exact positive \texttt{P01..P10} \& 24/24 damaged copies)};
+\end{tikzpicture}
+\caption{Pure-\texttt{Init} Lean~4.37.0 architecture and verification controls. \textbf{(a)}~Module dependency graph separating the $6$ verbatim imported \texttt{WedgeRank} modules ($169$ public theorems, $32$ private lemmas; \doi{10.5281/zenodo.25728690}) from the $3$ new \texttt{DualDichotomy} modules ($35$ public theorems, $36$ private lemmas), audited 100\% ($204/204$ public theorems) in \texttt{Audit.lean} with zero external dependencies. \textbf{(b)}~Reference Dual-ISA timings (\texttt{x86\_64} and \texttt{aarch64}) matching a single cross-architecture digest, together with \texttt{x86\_64}-only byte-identical \texttt{lean4export} output before and after the 44 comment edits and \texttt{x86\_64}-only independent \texttt{nanoda} verification (63,634 declarations, $0$ type errors). \textbf{(c)}~Complete control matrix: $10/10$ accepted Lean twins paired with $10/10$ false semantic Lean mutants, $2/2$ deep source-level proof mutants, $2/2$ \texttt{leanchecker} soundness probes, $10/10$ mutated zero-float Python controls ($22/22$ genuine fail-closed negative controls), and $24/24$ single-fault damaged package copies refused by \texttt{verify\_all.py}.}
+\label{fig:verification}
+\end{figure}
+
+Table~\ref{tab:controls} summarizes the complete adversarial control suite. In contrast to tautological checks, \textbf{every single one of the $12/12$ Lean mutants (\code{M01}--\code{M12}) is a genuinely mathematically false statement or broken witness}: specifically, \code{M01}, \code{M02}, and \code{M05}--\code{M08} test tightened-constant type rejections against the proved theorem expressions (each paired with an accepted twin \code{T01}--\code{T10} compiling with \code{rc = 0}), \code{M03}, \code{M04}, \code{M09}, and \code{M10} test violated characteristic or threshold proof obligations (\code{rfl}, \code{fun h => by cases h}, \code{by omega}), and \code{M11}--\code{M12} mutate the full proof modules \pathcode{NoRank1LB.lean} and \pathcode{Sym0AndChar2.lean} directly. Together with $10/10$ mutated zero-float Python rejections (\code{N01}--\code{N10}), this gives $22/22$ genuine fail-closed negative controls, supplemented by $2/2$ \code{leanchecker} soundness probes and $24/24$ single-fault damaged-copy controls in \pathcode{repro/verify\_all.py} (including a dedicated control refusing inflation of \code{new\_theorems} to $204$).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete fail-closed adversarial control taxonomy in the reproduction package (\pathcode{repro/}).}
+\label{tab:controls}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{3.35cm}R{1.05cm}Y@{}}
+\toprule
+Control Suite & Count & Exact Scope and Fail-Closed Verification Mechanism \\
+\midrule
+Lean paired accepted twins (\code{T01}--\code{T10}) & 10/10 & Exact true bounds, fields, and strictness thresholds compile cleanly (\code{rc = 0}), isolating each paired mutant failure strictly to the mutated mathematical claim. \\
+Lean paired false semantic mutants (\code{M01}--\code{M10}) & 10/10 & All $10$ are mathematically false: tightened bounds on $\wedge_4/\F_2$, $T_{\mathrm{sym0},6}/\Q$, $T_{\mathrm{sym0},6}/\F_2$, and $\wedge_6$ drop (\code{M01}, \code{M02}, \code{M05}--\code{M08}: type mismatch), wrong-characteristic instantiation on \code{GF3}/\code{GF2} (\code{M03}, \code{M04}), and false strictness at $n = 2$ (\code{M09}, \code{M10}). \\
+Lean source proof mutants (\code{M11}--\code{M12}) & 2/2 & Mutating \code{NoRank1LB.lean} (\code{wedge\_border\_lb\_choose2\_plus\_one}: $+1 \to +2$) and \code{Sym0AndChar2.lean} (\code{sym0CurveC}: $-1 \to +1$ on $c_0[(0,j)]$, caught at \code{private theorem sym0CurveC\_p0\_0}, line~219) inside copies of the full modules; both refused inside the named theorem. \\
+Python mutated-input rejections (\code{N01}--\code{N10}) & 10/10 & Dropping a $D = 2$ curve at $n = 4, 5$ (\code{N01}, \code{N02}), testing symmetric curves against skew $\wedge_4/\F_3$ and $\wedge_3/\Z$ (\code{N03}, \code{N04}), setting $D = 1$ (\code{N05}), flipping $c_0[(0,1)]$ sign (\code{N06}), zeroing an entry of $v_{1,2}$ (\code{N07}), dropping a sign vector at $n = 5$ (\code{N08}), corrupting $\frac{1}{4} \to \frac{1}{2}$ (\code{N09}) and $\frac{4-n}{4} \to \frac{3-n}{4}$ mod~$5$ (\code{N10}). \\
+\code{leanchecker} tamper probes (\pathcode{verify.py}) & 2/2 & Refuses (i)~a false theorem \code{HasBorderRank 4 (wedgeTensor (F := GF2) 4) 6} planted via \code{debug.skipKernelTC} (deriving \code{False} under standard axioms only), and (ii)~a damaged \pathcode{DualDichotomy/Sym0AndChar2.olean} with zeroed header bytes. \\
+Single-fault damaged copies (\pathcode{verify\_all.py}) & 24/24 & Mutates \pathcode{SHA256SUMS}, \pathcode{expected\_output.json}, \pathcode{checks.py} (injecting float \code{0.25}), Lean sources (\code{sorry}, \code{axiom}, missing \pathcode{Audit.lean} entry, dependency), \pathcode{README.md}, \pathcode{source\_edits.json}, \pathcode{lean\_mutants.json}, and the receipt (including inflating \code{new\_theorems} to $204$); all $24$ refused for the intended reason. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Offline Reproduction Protocol}
+\label{sec:repro}
+
+The accompanying reproduction directory \pathcode{repro/} contains $23$ files ($22$ hashed in \pathcode{repro/SHA256SUMS} plus \pathcode{SHA256SUMS} itself, $572{,}811$ bytes total; \pathcode{repro/SHA256SUMS} SHA-256 \code{9b13e494d939bad5\dots}). Both verification runners operate strictly offline on read-only (\code{0555}/\code{0444}) copies from any working directory using Python~3.11+ standard library only (plus Lean~4.37.0 for full kernel replay):
+
+\vspace{2pt}
+\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+python3 -I -B repro/verify_all.py
+python3 -I -B repro/checks.py
+python3 -I -B repro/verify.py --with-lean
+python3 -I -B repro/verify.py --with-lean --toolchain /path/to/lean-4.37.0-linux
+\end{verbatim}
+\end{minipage}
+\vspace{4pt}
+
+\noindent The fast offline check \code{verify\_all.py} completes in roughly $1$~second. Full kernel replay via \code{verify.py --with-lean} strips \code{ELAN\_TOOLCHAIN}, \code{LEAN\_PATH}, and \code{LEAN\_SYSROOT}, resolves \code{lean --print-prefix} inside \pathcode{lean/}, compiles with \code{lake --wfail build}, checks all $204/204$ axioms, runs \code{lake env leanchecker -v --fresh Audit}, tests both \code{leanchecker} tamper probes, and executes all $10$ twins plus $12$ false Lean mutants (requiring up to $2.5$~GB RAM and $2$--$4$~minutes on an idle machine).
+
+\section{Concluding Remarks and Compounding Leverage}
+\label{sec:conclusion}
+
+By pairing the canonical exterior product tensor $\wedge_n$ with its hollow symmetric counterpart $\Tsym$, we have resolved Open Problem~1 of Crick~\cite{Crick2026ExteriorBorderRank} (\doi{10.5281/zenodo.25728690})—establishing the exact characteristic-$2$ algebraic border rank $\brank_F(\wedge_n) = \binom{n}{2} + 1$ for every $n \ge 2$ and every field $F$ with $\charF F = 2$—and completed the $2 \times 4$ all-$n$ ($n \ge 2$), all-characteristic rank and border-rank dichotomy of $(\wedge_n, \Tsym)$ in zero-dependency pure-\code{Init} Lean~4.37.0 ($35$ new public theorems built atop $169$ imported theorems from~\cite{Crick2026ExteriorBorderRank}, totaling $204/204$ audited public theorems).
+
+Two proof mechanisms in \code{DualDichotomy} provide direct compounding leverage beyond $(\wedge_n, \Tsym)$:
+\begin{enumerate}[label=(\arabic*),nosep,leftmargin=2em]
+  \item \textbf{Reusable characteristic-free DVR lower-bound engine} (\code{matrix\_space\_no\_rank1\_border\_lb}): Turns the purely linear-algebraic absence of rank-$1$ matrices in any concise $a \times b \times m$ tensor ($m \ge 1$) into an unconditional formal-power-series lower bound $\brank_F(T) \ge m + 1$ over every finite or infinite field without algebraic closure, directly applicable to skew-symmetric, hollow symmetric, and bounded-rank matrix spaces in any prime characteristic.
+  \item \textbf{Hamming-weight truncation of hypercube degenerations:} Truncating $\{0, t\}^{n-1}$ to Hamming weight $\le 2$ collapses exponential $2^{n-1}$ curve counts to quadratic $\binom{n}{2} + 1$ while preserving constant degree $D = 2$ and $\Z[t]$ integrality, providing an explicit algebraic template for probing characteristic-$2$ border ranks of higher-degree square-free tensors $M_{n, k}$ ($k \ge 3$).
+\end{enumerate}
+
+\FloatBarrier
+{\small\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}
